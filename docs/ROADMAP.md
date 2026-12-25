@@ -19,7 +19,7 @@ Version 1.0.0, 25 December 2026. All ten phases are written. This page says what
 
 - [ ] The real OpenAI: the quality of the tutor's answers, the sound of the live voice, and the cost
 - [ ] The owner's own Supabase project
-- [ ] `START-KOTHABOLO.bat` on Windows. The program behind it was tested on Linux
+- [ ] `npm start` on Windows. It was tested on Linux. `START-KOTHABOLO.bat` was blocked by Smart App Control on the owner's PC
 - [ ] The Android app on a real phone. Its screens were tested in a browser, and the Android bundle builds
 - [ ] The live website, the live backend and the Android build service
 - [ ] "Continue with Google"

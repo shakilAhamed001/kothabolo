@@ -15,22 +15,26 @@ Talk about any topic by live voice, push to talk or typing. The tutor answers, a
 You need [Node.js](https://nodejs.org) (LTS) and [Python](https://www.python.org/downloads/) 3.11 or newer. You already have both if an earlier version ran on this PC.
 
 1. Right-click the zip file and choose **Extract All**. Use a new folder, for example `C:\kothabolo`. Do not extract over an older version.
-2. Open the `kothabolo` folder and double-click **START-KOTHABOLO**.
-3. If Windows shows a blue box, click **More info**, then **Run anyway**. Windows does this with start files it does not know.
+2. Open the `kothabolo` folder. Click the address bar at the top of the window, type `cmd` and press Enter. A black window opens in the right folder.
+3. Type this and press Enter:
 
-The first start takes a few minutes. The start file then does all of this by itself:
+   ```
+   npm start
+   ```
+
+The first start takes a few minutes. KothaBolo then does all of this by itself:
 
 - It copies your keys from an earlier KothaBolo folder. It asks only for a key it cannot find. A secret key stays invisible while you paste it. Press Enter after pasting.
 - It installs KothaBolo.
 - It starts the backend and the website, and opens the browser.
 
-To stop, close the black window. To start again, double-click the same file.
+To stop, close the black window. To start again, repeat steps 2 and 3.
 
-Do you prefer a terminal? Open one in the `kothabolo` folder and type `npm start`. It does the same.
+You can also double-click **START-KOTHABOLO**, which does the same. Many PCs block it, because Windows Smart App Control does not allow start files from the internet. Leave Smart App Control on and use `npm start`.
 
 ## Create the tables
 
-You do this once for each Supabase project. The start file notices when the tables are missing, copies the text for you and opens the right page. Press **Ctrl+V** there, then the green **Run** button.
+You do this once for each Supabase project. KothaBolo notices when the tables are missing, copies the text for you and opens the right page. Press **Ctrl+V** there, then the green **Run** button.
 
 To do it by hand:
 
@@ -74,7 +78,7 @@ Type these in a terminal in the `kothabolo` folder.
 
 | Command | What it does |
 | --- | --- |
-| `npm start` | The same as double-clicking START-KOTHABOLO |
+| `npm start` | Gets everything ready, starts KothaBolo and opens the browser |
 | `npm run doctor` | Checks that your computer has the right tools |
 | `npm run setup` | Installs everything, with the Android app. It keeps your keys |
 | `npm run dev` | Starts the backend and the website |
@@ -94,9 +98,11 @@ Type these in a terminal in the `kothabolo` folder.
 
 **"Port 3000 is in use" or "port 8000 is in use."** KothaBolo is already running in another window. Close that window.
 
+**"DLL load failed" or "An Application Control policy has blocked this file."** Smart App Control blocked a part of KothaBolo. Leave it on, and send the full message to your AI helper.
+
 **The microphone does not work.** Click the icon to the left of the website address, allow the microphone and reload the page.
 
-**"running scripts is disabled on this system."** This happens in PowerShell. Use the START-KOTHABOLO file or the Command Prompt instead.
+**"running scripts is disabled on this system."** This happens in PowerShell. Use the Command Prompt (`cmd`) instead.
 
 **The phone cannot connect.** Check that both devices use the same Wi-Fi, and that Windows Firewall allows Python on private networks. Guest Wi-Fi often blocks devices from seeing each other.
 
