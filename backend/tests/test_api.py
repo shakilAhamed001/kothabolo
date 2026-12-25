@@ -8,6 +8,7 @@ from app.core.body_size import MOST_BYTES, LimitBodySize
 from app.core.config import Settings
 from app.export_openapi import CONTRACT_FILE, current_contract
 from app.main import create_app
+from app.services.database import Connection, DatabaseError
 
 WEBSITE = "http://localhost:3000"
 FAKE_SECRET = "sb_secret_this_is_a_fake_test_value"
@@ -31,7 +32,7 @@ def client(**values) -> TestClient:
 def test_health():
     response = client().get("/api/v1/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "service": "KothaBolo API", "version": "1.0.0"}
+    assert response.json() == {"status": "ok", "service": "KothaBolo API", "version": "1.0.1"}
 
 
 def test_setup_lists_what_is_missing():
@@ -122,6 +123,29 @@ def test_contract_file_is_up_to_date():
     assert saved == current_contract(), 'Run "npm run sync" from the main folder.'
 
 
+@pytest.mark.parametrize(
+    ("error", "status", "code"),
+    [
+        (RuntimeError("unplanned"), 500, "server_error"),
+        (DatabaseError(500, "XX000", "secret detail"), 500, "server_error"),
+        (DatabaseError(404, "PGRST205", "no table"), 503, "tables_missing"),
+    ],
+)
+def test_the_website_can_read_every_error(error, status, code):
+    app = create_app(make_settings())
+
+    @app.get("/broken")
+    def broken():
+        raise error
+
+    response = TestClient(app).get("/broken", headers={"Origin": WEBSITE})
+    assert response.status_code == status
+    assert response.json()["error"]["code"] == code
+    assert str(error) not in response.text
+    # Without this header a browser hides the answer, and the website says "could not be reached".
+    assert response.headers["access-control-allow-origin"] == WEBSITE
+
+
 def test_very_large_requests_are_refused_before_they_are_read():
     response = client().post("/api/v1/conversations", content=b"x" * (8 * 1024 * 1024))
     assert response.status_code == 413
@@ -139,3 +163,23 @@ def test_large_requests_without_a_stated_size_are_cut_off():
     megabytes = (b"x" * (1024 * 1024) for _ in range(20))
     TestClient(LimitBodySize(reader)).post("/", content=megabytes)
     assert sum(read) <= MOST_BYTES
+
+
+def test_nobody_can_register_before_the_tables_exist(monkeypatch):
+    answers = [DatabaseError(404, "PGRST205", "no table"), None]
+
+    async def select(self, table, **filters):
+        if answer := answers.pop(0):
+            raise answer
+        return []
+
+    monkeypatch.setattr(Connection, "select", select)
+    api = client(
+        supabase_url="https://example.supabase.co",
+        supabase_publishable_key="sb_publishable_x",
+        supabase_secret_key=FAKE_SECRET,
+    )
+    refused = api.get("/api/v1/config")
+    assert (refused.status_code, refused.json()["error"]["code"]) == (503, "tables_missing")
+    assert api.get("/api/v1/config").status_code == 200
+    assert api.get("/api/v1/config").status_code == 200  # Does not ask a third time.

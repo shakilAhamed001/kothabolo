@@ -6,6 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.schemas.errors import ErrorBody, ErrorResponse, FieldError
 
@@ -65,15 +66,40 @@ async def handle_validation_error(_: Request, exc: RequestValidationError) -> JS
     )
 
 
-async def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
-    logger.error("Unexpected error on %s %s", request.method, request.url.path, exc_info=exc)
-    return error_response(
-        500, "server_error", "Something went wrong on our side. Please try again."
-    )
+class CatchUnexpectedErrors:
+    """Answers errors that nobody planned for.
+
+    FastAPI's own handler for these works outside the CORS rules, so a browser would hide its
+    answer and the website could only say that KothaBolo cannot be reached. Add this before the
+    CORS middleware.
+    """
+
+    def __init__(self, app: ASGIApp):
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        started = False
+
+        async def watched(message: Message) -> None:
+            nonlocal started
+            started = True
+            await send(message)
+
+        try:
+            await self.app(scope, receive, watched)
+        except Exception as error:
+            if started:
+                raise
+            logger.error(
+                "Unexpected error on %s %s", scope["method"], scope["path"], exc_info=error
+            )
+            message = "Something went wrong on our side. Please try again."
+            await error_response(500, "server_error", message)(scope, receive, send)
 
 
 def add_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(AppError, handle_app_error)
     app.add_exception_handler(HTTPException, handle_http_error)
     app.add_exception_handler(RequestValidationError, handle_validation_error)
-    app.add_exception_handler(Exception, handle_unexpected_error)

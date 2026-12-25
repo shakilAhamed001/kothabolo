@@ -55,7 +55,8 @@ class TokenChecker:
             audience="authenticated",
             issuer=f"{self._supabase.url}/auth/v1",
             options={"require": ["exp", "sub"]},
-            leeway=10,
+            # The clock of a home PC is often a little wrong.
+            leeway=60,
         )
         return claims["sub"]
 

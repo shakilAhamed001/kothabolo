@@ -26,8 +26,7 @@ async def _check_supabase(database: Supabase) -> tuple[str, str]:
             "/rest/v1/daily_challenges?limit=1", headers={"apikey": database.public_key}
         )
     except DatabaseError as error:
-        # PostgREST codes for "this table does not exist".
-        if error.code in ("PGRST205", "42P01"):
+        if error.tables_missing:
             return "tables_missing", "The keys work, but the database tables are not there yet."
         if error.status in (401, 403):
             return "problem", "Supabase did not accept SUPABASE_SECRET_KEY."

@@ -1,6 +1,6 @@
 # Progress
 
-Version 1.0.0, 25 December 2026. All ten phases are written. This page says what was tested and what was not.
+Version 1.0.1, 25 December 2026. All ten phases are written. This page says what was tested and what was not.
 
 | Phase | State |
 | --- | --- |
@@ -18,8 +18,8 @@ Version 1.0.0, 25 December 2026. All ten phases are written. This page says what
 ## Not tested
 
 - [ ] The real OpenAI: the quality of the tutor's answers, the sound of the live voice, and the cost
-- [ ] The owner's own Supabase project
-- [ ] `npm start` on Windows. It was tested on Linux. `START-KOTHABOLO.bat` was blocked by Smart App Control on the owner's PC
+- [ ] Every feature with the owner's own Supabase project. Registering and confirming an email worked
+- [ ] `START-KOTHABOLO.bat` on Windows. Smart App Control blocked it on the owner's PC. `npm start` works there
 - [ ] The Android app on a real phone. Its screens were tested in a browser, and the Android bundle builds
 - [ ] The live website, the live backend and the Android build service
 - [ ] "Continue with Google"

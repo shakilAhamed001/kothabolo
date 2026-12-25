@@ -22,9 +22,11 @@ router = APIRouter(tags=["Account"])
 
 
 @router.get("/config", summary="What the apps need before a student logs in")
-def read_config(database: Database) -> PublicConfig:
+async def read_config(database: Database) -> PublicConfig:
     if not database.ready:
         raise AppError(503, "not_set_up", "KothaBolo is not connected to its database yet.")
+    # Without the tables a new account would not work, so nobody can register before they exist.
+    await database.require_tables()
     return PublicConfig(supabase_url=database.url, supabase_publishable_key=database.public_key)
 
 

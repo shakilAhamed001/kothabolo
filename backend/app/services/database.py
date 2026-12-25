@@ -23,6 +23,11 @@ class DatabaseError(Exception):
         self.status = status
         self.code = code
 
+    @property
+    def tables_missing(self) -> bool:
+        # PostgREST's codes for a table or a function that does not exist.
+        return self.code in ("PGRST205", "PGRST202", "42P01")
+
 
 class Connection:
     def __init__(self, http: httpx.AsyncClient, headers: dict[str, str]):
@@ -91,6 +96,7 @@ class Supabase:
         self.ready = bool(self.url and self.public_key and self._secret_key)
         self.http = httpx.AsyncClient(base_url=self.url or "http://not-configured", timeout=15)
         self.server = Connection(self.http, self._key_headers(self._secret_key))
+        self._tables_seen = False
 
     @staticmethod
     def _key_headers(key: str) -> dict[str, str]:
@@ -100,6 +106,19 @@ class Supabase:
     def as_student(self, token: str) -> Connection:
         headers = {"apikey": self.public_key, "Authorization": f"Bearer {token}"}
         return Connection(self.http, headers)
+
+    async def require_tables(self) -> None:
+        """Raises an error if setup.sql has not been run yet. Asks only until it has been."""
+        if self._tables_seen:
+            return
+        try:
+            await self.server.select("daily_challenges", select="id", limit=1)
+        except DatabaseError as error:
+            if error.tables_missing:
+                raise
+            logger.error("Could not check the tables: %s", error)
+            return
+        self._tables_seen = True
 
     async def user_from_token(self, token: str) -> Row | None:
         """Asks Supabase itself who a token belongs to."""

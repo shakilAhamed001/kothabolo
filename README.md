@@ -106,6 +106,8 @@ Type these in a terminal in the `kothabolo` folder.
 
 **The phone cannot connect.** Check that both devices use the same Wi-Fi, and that Windows Firewall allows Python on private networks. Guest Wi-Fi often blocks devices from seeing each other.
 
+**"The database tables are missing."** Do the step [Create the tables](#create-the-tables), then click **Try again**.
+
 **Supabase does not answer.** A free project pauses after a week without use. Open it in the Supabase dashboard and click **Restore**.
 
 ## Keep your keys safe

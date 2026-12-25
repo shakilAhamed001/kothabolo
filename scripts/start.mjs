@@ -111,9 +111,14 @@ while (running() && !(await websiteIsReady())) await wait(1000);
 
 if (running() && status.supabase.status === "tables_missing") {
   explainTables();
-  while (running() && status.supabase.status === "tables_missing") {
+  for (let checks = 1; running() && status.supabase.status === "tables_missing"; checks++) {
     await wait(5000);
     status = (await readStatus()) ?? status;
+    // The messages of the website push the instructions out of sight, so repeat them.
+    if (checks % 12 === 0 && status.supabase.status === "tables_missing") {
+      console.log("\n>>> STILL WAITING: the database tables are missing. In the Supabase page, press Ctrl+V, then Run.");
+      console.log(`    Nothing to paste? Copy everything from ${setupSql}\n`);
+    }
   }
 }
 if (running()) {
