@@ -1,45 +1,373 @@
 {
   "levels": [
-    { "id": "beginner", "name": "Beginner", "cefr": "A1 to A2", "about": "Short, simple sentences" },
-    { "id": "intermediate", "name": "Intermediate", "cefr": "B1 to B2", "about": "Natural everyday English" },
-    { "id": "advanced", "name": "Advanced", "cefr": "C1 to C2", "about": "Debate and professional English" }
+    {
+      "id": "beginner",
+      "name": "Beginner",
+      "cefr": "A1 to A2",
+      "about": "Short, simple sentences"
+    },
+    {
+      "id": "intermediate",
+      "name": "Intermediate",
+      "cefr": "B1 to B2",
+      "about": "Natural everyday English"
+    },
+    {
+      "id": "advanced",
+      "name": "Advanced",
+      "cefr": "C1 to C2",
+      "about": "Debate and professional English"
+    }
   ],
-  "minutes": [5, 10, 15, 20],
+  "minutes": [
+    5,
+    10,
+    15,
+    20
+  ],
   "modes": [
-    { "id": "voice", "name": "Voice", "about": "Speak and listen" },
-    { "id": "text", "name": "Text", "about": "Type and read" }
+    {
+      "id": "voice",
+      "name": "Voice",
+      "about": "Speak and listen"
+    },
+    {
+      "id": "text",
+      "name": "Text",
+      "about": "Type and read"
+    }
   ],
   "categories": [
-    { "id": "daily", "name": "Daily life" },
-    { "id": "tech", "name": "Technology" },
-    { "id": "sports", "name": "Sports" },
-    { "id": "learning", "name": "Study and career" },
-    { "id": "world", "name": "The world" },
-    { "id": "fun", "name": "Fun and culture" }
+    {
+      "id": "daily",
+      "name": "Daily life"
+    },
+    {
+      "id": "tech",
+      "name": "Technology"
+    },
+    {
+      "id": "sports",
+      "name": "Sports"
+    },
+    {
+      "id": "learning",
+      "name": "Study and career"
+    },
+    {
+      "id": "world",
+      "name": "The world"
+    },
+    {
+      "id": "fun",
+      "name": "Fun and culture"
+    }
   ],
   "topics": [
-    { "category": "daily", "title": "Food", "question": "Which dish could you eat every day?" },
-    { "category": "daily", "title": "Daily routine", "question": "What is the best hour of your day?" },
-    { "category": "daily", "title": "Health", "question": "What is one healthy habit you want to build?" },
-    { "category": "daily", "title": "Relationships", "question": "What makes someone a good friend?" },
-    { "category": "tech", "title": "Artificial Intelligence", "question": "How do you use AI in your own life?" },
-    { "category": "tech", "title": "Social media", "question": "Could you live without it for a month?" },
-    { "category": "tech", "title": "Future technology", "question": "Which invention are you still waiting for?" },
-    { "category": "tech", "title": "Space", "question": "Would you take a one-way trip to Mars?" },
-    { "category": "sports", "title": "Cricket", "question": "Which match will you never forget?" },
-    { "category": "sports", "title": "Football", "question": "Who is the best player you have ever seen?" },
-    { "category": "sports", "title": "Exercise", "question": "What gets you moving on a lazy day?" },
-    { "category": "learning", "title": "Career", "question": "What work would you do for free?" },
-    { "category": "learning", "title": "Education", "question": "What should every school teach?" },
-    { "category": "learning", "title": "Starting a business", "question": "What problem would your company solve?" },
-    { "category": "learning", "title": "Personal development", "question": "What did you learn about yourself this year?" },
-    { "category": "world", "title": "Travel", "question": "Where would you go tomorrow if you could?" },
-    { "category": "world", "title": "Environment", "question": "What has changed in nature where you live?" },
-    { "category": "world", "title": "History", "question": "Which moment in history would you visit?" },
-    { "category": "world", "title": "Science", "question": "Which question should science answer next?" },
-    { "category": "fun", "title": "Movies", "question": "Which film would you show a visitor first?" },
-    { "category": "fun", "title": "Music", "question": "Which song takes you back in time?" },
-    { "category": "fun", "title": "Books", "question": "Which story stayed with you?" },
-    { "category": "fun", "title": "Festivals", "question": "How does your family celebrate?" }
-  ]
+    {
+      "category": "daily",
+      "title": "Food",
+      "question": "Which dish could you eat every day?"
+    },
+    {
+      "category": "daily",
+      "title": "Daily routine",
+      "question": "What is the best hour of your day?"
+    },
+    {
+      "category": "daily",
+      "title": "Health",
+      "question": "What is one healthy habit you want to build?"
+    },
+    {
+      "category": "daily",
+      "title": "Relationships",
+      "question": "What makes someone a good friend?"
+    },
+    {
+      "category": "tech",
+      "title": "Artificial Intelligence",
+      "question": "How do you use AI in your own life?"
+    },
+    {
+      "category": "tech",
+      "title": "Social media",
+      "question": "Could you live without it for a month?"
+    },
+    {
+      "category": "tech",
+      "title": "Future technology",
+      "question": "Which invention are you still waiting for?"
+    },
+    {
+      "category": "tech",
+      "title": "Space",
+      "question": "Would you take a one-way trip to Mars?"
+    },
+    {
+      "category": "sports",
+      "title": "Cricket",
+      "question": "Which match will you never forget?"
+    },
+    {
+      "category": "sports",
+      "title": "Football",
+      "question": "Who is the best player you have ever seen?"
+    },
+    {
+      "category": "sports",
+      "title": "Exercise",
+      "question": "What gets you moving on a lazy day?"
+    },
+    {
+      "category": "learning",
+      "title": "Career",
+      "question": "What work would you do for free?"
+    },
+    {
+      "category": "learning",
+      "title": "Education",
+      "question": "What should every school teach?"
+    },
+    {
+      "category": "learning",
+      "title": "Starting a business",
+      "question": "What problem would your company solve?"
+    },
+    {
+      "category": "learning",
+      "title": "Personal development",
+      "question": "What did you learn about yourself this year?"
+    },
+    {
+      "category": "world",
+      "title": "Travel",
+      "question": "Where would you go tomorrow if you could?"
+    },
+    {
+      "category": "world",
+      "title": "Environment",
+      "question": "What has changed in nature where you live?"
+    },
+    {
+      "category": "world",
+      "title": "History",
+      "question": "Which moment in history would you visit?"
+    },
+    {
+      "category": "world",
+      "title": "Science",
+      "question": "Which question should science answer next?"
+    },
+    {
+      "category": "fun",
+      "title": "Movies",
+      "question": "Which film would you show a visitor first?"
+    },
+    {
+      "category": "fun",
+      "title": "Music",
+      "question": "Which song takes you back in time?"
+    },
+    {
+      "category": "fun",
+      "title": "Books",
+      "question": "Which story stayed with you?"
+    },
+    {
+      "category": "fun",
+      "title": "Festivals",
+      "question": "How does your family celebrate?"
+    }
+  ],
+  "personalities": [
+    {
+      "id": "friendly",
+      "name": "Friendly teacher",
+      "about": "Patient and encouraging"
+    },
+    {
+      "id": "coach",
+      "name": "Professional coach",
+      "about": "Clear, fluent, professional English"
+    },
+    {
+      "id": "casual",
+      "name": "Casual partner",
+      "about": "Relaxed, like a friend"
+    },
+    {
+      "id": "interviewer",
+      "name": "Interviewer",
+      "about": "Asks and evaluates"
+    },
+    {
+      "id": "debater",
+      "name": "Debate partner",
+      "about": "Disagrees politely"
+    }
+  ],
+  "corrections": [
+    {
+      "id": "gentle",
+      "name": "Gentle",
+      "about": "Only when the meaning is unclear"
+    },
+    {
+      "id": "normal",
+      "name": "Normal",
+      "about": "The mistakes that matter most"
+    },
+    {
+      "id": "detailed",
+      "name": "Detailed",
+      "about": "Every clear mistake"
+    }
+  ],
+  "languages": [
+    {
+      "id": "english",
+      "name": "Simple English"
+    },
+    {
+      "id": "bangla",
+      "name": "বাংলা"
+    }
+  ],
+  "voices": [
+    {
+      "id": "marin",
+      "name": "Marin"
+    },
+    {
+      "id": "cedar",
+      "name": "Cedar"
+    },
+    {
+      "id": "coral",
+      "name": "Coral"
+    },
+    {
+      "id": "sage",
+      "name": "Sage"
+    },
+    {
+      "id": "ash",
+      "name": "Ash"
+    },
+    {
+      "id": "verse",
+      "name": "Verse"
+    }
+  ],
+  "accents": [
+    {
+      "id": "american",
+      "name": "American"
+    },
+    {
+      "id": "british",
+      "name": "British"
+    },
+    {
+      "id": "indian",
+      "name": "Indian"
+    }
+  ],
+  "mistakes": {
+    "tense": "Verb tenses",
+    "agreement": "He, she and it with -s",
+    "article": "A, an and the",
+    "preposition": "In, on, at and others",
+    "plural": "One or many",
+    "word_order": "Word order",
+    "word_choice": "Choosing the right word",
+    "spelling": "Spelling",
+    "other": "Other"
+  },
+  "kinds": [
+    {
+      "id": "daily",
+      "name": "Daily conversation",
+      "about": "Act out ordinary situations",
+      "ask": "Choose a situation",
+      "personality": "casual",
+      "ideas": [
+        "Ordering food in a restaurant",
+        "Seeing a doctor",
+        "Meeting a new neighbour",
+        "Asking for directions",
+        "Returning something to a shop",
+        "Checking in at a hotel",
+        "Making plans with a friend",
+        "Taking a rickshaw or taxi"
+      ]
+    },
+    {
+      "id": "interview",
+      "name": "Interview practice",
+      "about": "Answer real interview questions",
+      "ask": "Which job is it for?",
+      "personality": "interviewer",
+      "ideas": [
+        "Customer service agent",
+        "Software developer",
+        "School teacher",
+        "Bank officer",
+        "Nurse",
+        "Sales executive",
+        "Graphic designer",
+        "University admission"
+      ]
+    },
+    {
+      "id": "business",
+      "name": "Business English",
+      "about": "Meetings, calls and presentations",
+      "ask": "Choose a situation",
+      "personality": "coach",
+      "ideas": [
+        "Introducing myself to a new team",
+        "Asking my manager for a raise",
+        "Explaining a delay to a client",
+        "Negotiating a price",
+        "Presenting monthly results",
+        "Leading a short meeting",
+        "Handling a complaint",
+        "Writing and discussing an email"
+      ]
+    }
+  ],
+  "sentences": {
+    "beginner": [
+      "I would like a cup of tea.",
+      "She sells fresh fish.",
+      "Three people are waiting.",
+      "My brother lives in a big village.",
+      "Can you help me, please?",
+      "It is very cold this evening.",
+      "I think this is the right bus.",
+      "We watched a film yesterday."
+    ],
+    "intermediate": [
+      "The weather was better than we thought.",
+      "I usually leave work at half past five.",
+      "Would you mind opening the window?",
+      "He travels through the city every Thursday.",
+      "The vegetables are cheaper at the market.",
+      "I've already finished the first chapter.",
+      "Her advice was both useful and honest.",
+      "We should have booked the tickets earlier."
+    ],
+    "advanced": [
+      "The statistics clearly contradict that assumption.",
+      "She thoroughly enjoyed the challenge of negotiating.",
+      "Entrepreneurs often underestimate the value of patience.",
+      "His argument, although persuasive, lacked evidence.",
+      "The archaeologists carefully photographed each discovery.",
+      "A comfortable routine can quietly become a trap.",
+      "The committee unanimously approved the preliminary schedule.",
+      "It is worth considering the wider consequences."
+    ]
+  }
 }

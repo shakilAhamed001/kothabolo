@@ -20,6 +20,20 @@ CODES = {
 }
 
 
+class AppError(Exception):
+    """An expected problem. The message is shown to the student, so keep it simple."""
+
+    def __init__(self, status: int, code: str, message: str):
+        super().__init__(message)
+        self.status = status
+        self.code = code
+        self.message = message
+
+
+def not_found(what: str) -> AppError:
+    return AppError(404, "not_found", f"This {what} does not exist.")
+
+
 def _response(
     status: int,
     code: str,
@@ -29,6 +43,10 @@ def _response(
 ) -> JSONResponse:
     body = ErrorResponse(error=ErrorBody(code=code, message=message, fields=fields or []))
     return JSONResponse(body.model_dump(), status_code=status, headers=headers)
+
+
+async def handle_app_error(_: Request, exc: AppError) -> JSONResponse:
+    return _response(exc.status, exc.code, exc.message)
 
 
 async def handle_http_error(_: Request, exc: HTTPException) -> JSONResponse:
@@ -51,6 +69,7 @@ async def handle_unexpected_error(request: Request, exc: Exception) -> JSONRespo
 
 
 def add_error_handlers(app: FastAPI) -> None:
+    app.add_exception_handler(AppError, handle_app_error)
     app.add_exception_handler(HTTPException, handle_http_error)
     app.add_exception_handler(RequestValidationError, handle_validation_error)
     app.add_exception_handler(Exception, handle_unexpected_error)

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "KothaBolo API",
-    "version": "0.1.0"
+    "version": "1.0.0"
   },
   "paths": {
     "/api/v1/health": {
@@ -22,6 +22,26 @@
                 }
               }
             }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -31,8 +51,8 @@
         "tags": [
           "System"
         ],
-        "summary": "Which keys are still missing? (development only)",
-        "description": "Names the missing settings. It never returns a key, and it is hidden in production.",
+        "summary": "Do the keys work? (development only)",
+        "description": "Tests the connections. It never returns a key, and it is hidden in production.",
         "operationId": "read_setup_api_v1_setup_get",
         "responses": {
           "200": {
@@ -41,6 +61,26 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SetupResponse"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -57,10 +97,2332 @@
           }
         }
       }
+    },
+    "/api/v1/config": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "What the apps need before a student logs in",
+        "operationId": "read_config_api_v1_config_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicConfig"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "The student's profile, settings and plan",
+        "operationId": "read_me_api_v1_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Delete the account and everything in it",
+        "operationId": "delete_account_api_v1_me_delete",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_delete_account_api_v1_me_delete"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Change the student's name",
+        "operationId": "change_profile_api_v1_me_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/preferences": {
+      "patch": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Change settings",
+        "operationId": "change_preferences_api_v1_me_preferences_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreferencesChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/learning-data": {
+      "delete": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Delete all practice, keep the account",
+        "operationId": "delete_learning_data_api_v1_me_learning_data_delete",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_delete_learning_data_api_v1_me_learning_data_delete"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/subscription": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "The plan, and what is left today",
+        "operationId": "read_subscription_api_v1_subscription_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionInfo"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/conversations": {
+      "post": {
+        "tags": [
+          "Conversations"
+        ],
+        "summary": "Start a conversation about any topic",
+        "operationId": "create_api_v1_conversations_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewConversation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Conversation"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Conversations"
+        ],
+        "summary": "Past conversations, newest first, 20 at a time",
+        "operationId": "read_all_api_v1_conversations_get",
+        "parameters": [
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "started_at of the last one",
+              "title": "Before"
+            },
+            "description": "started_at of the last one"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Conversation"
+                  },
+                  "title": "Response Read All Api V1 Conversations Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
+          }
+        }
+      }
+    },
+    "/api/v1/conversations/{id}": {
+      "get": {
+        "tags": [
+          "Conversations"
+        ],
+        "summary": "One conversation with its messages, corrections and report",
+        "operationId": "read_one_api_v1_conversations__id__get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationDetail"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Conversations"
+        ],
+        "summary": "Delete a conversation",
+        "operationId": "delete_api_v1_conversations__id__delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
+          }
+        }
+      }
+    },
+    "/api/v1/conversations/{id}/opening": {
+      "post": {
+        "tags": [
+          "Conversations"
+        ],
+        "summary": "The tutor's first message (text and push-to-talk)",
+        "operationId": "opening_api_v1_conversations__id__opening_post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
+          }
+        }
+      }
+    },
+    "/api/v1/conversations/{id}/messages": {
+      "post": {
+        "tags": [
+          "Conversations"
+        ],
+        "summary": "Send a text message and get the tutor's answer",
+        "operationId": "send_message_api_v1_conversations__id__messages_post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewMessage"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Turn"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
+          }
+        }
+      }
+    },
+    "/api/v1/conversations/{id}/speech": {
+      "post": {
+        "tags": [
+          "Conversations"
+        ],
+        "summary": "Send a recording and get the tutor's answer",
+        "operationId": "send_speech_api_v1_conversations__id__speech_post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_send_speech_api_v1_conversations__id__speech_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Turn"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
+          }
+        }
+      }
+    },
+    "/api/v1/conversations/{id}/call": {
+      "post": {
+        "tags": [
+          "Conversations"
+        ],
+        "summary": "Connect a live voice call",
+        "operationId": "start_call_api_v1_conversations__id__call_post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CallOffer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallAnswer"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
+          }
+        }
+      }
+    },
+    "/api/v1/conversations/{id}/call/end": {
+      "post": {
+        "tags": [
+          "Conversations"
+        ],
+        "summary": "Leave a live call, for example to pause",
+        "operationId": "leave_call_api_v1_conversations__id__call_end_post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
+          }
+        }
+      }
+    },
+    "/api/v1/conversations/{id}/lines": {
+      "post": {
+        "tags": [
+          "Conversations"
+        ],
+        "summary": "Save what was said in a live call",
+        "operationId": "save_lines_api_v1_conversations__id__lines_post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpokenLines"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
+          }
+        }
+      }
+    },
+    "/api/v1/conversations/{id}/end": {
+      "post": {
+        "tags": [
+          "Conversations"
+        ],
+        "summary": "End the conversation and write its report",
+        "operationId": "end_api_v1_conversations__id__end_post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationDetail"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
+          }
+        }
+      }
+    },
+    "/api/v1/conversations/{id}/report": {
+      "post": {
+        "tags": [
+          "Conversations"
+        ],
+        "summary": "Try again to write the report of an ended conversation",
+        "operationId": "write_report_api_v1_conversations__id__report_post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationDetail"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
+          }
+        }
+      }
+    },
+    "/api/v1/grammar/check": {
+      "post": {
+        "tags": [
+          "Grammar"
+        ],
+        "summary": "Check a sentence or a short text",
+        "operationId": "check_api_v1_grammar_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GrammarText"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GrammarResult"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/grammar/corrections": {
+      "get": {
+        "tags": [
+          "Grammar"
+        ],
+        "summary": "The latest 50 corrections",
+        "operationId": "read_corrections_api_v1_grammar_corrections_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Correction"
+                  },
+                  "type": "array",
+                  "title": "Response Read Corrections Api V1 Grammar Corrections Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/grammar/patterns": {
+      "get": {
+        "tags": [
+          "Grammar"
+        ],
+        "summary": "The kinds of mistake that keep coming back",
+        "operationId": "read_patterns_api_v1_grammar_patterns_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Pattern"
+                  },
+                  "type": "array",
+                  "title": "Response Read Patterns Api V1 Grammar Patterns Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vocabulary/daily": {
+      "get": {
+        "tags": [
+          "Vocabulary"
+        ],
+        "summary": "Five words for today, at the student's level",
+        "operationId": "read_daily_api_v1_vocabulary_daily_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Word"
+                  },
+                  "type": "array",
+                  "title": "Response Read Daily Api V1 Vocabulary Daily Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vocabulary/saved": {
+      "get": {
+        "tags": [
+          "Vocabulary"
+        ],
+        "summary": "The student's own words",
+        "operationId": "read_saved_api_v1_vocabulary_saved_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SavedWord"
+                  },
+                  "type": "array",
+                  "title": "Response Read Saved Api V1 Vocabulary Saved Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vocabulary/saved/{word_id}": {
+      "put": {
+        "tags": [
+          "Vocabulary"
+        ],
+        "summary": "Save a word",
+        "operationId": "save_api_v1_vocabulary_saved__word_id__put",
+        "parameters": [
+          {
+            "name": "word_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Word Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Vocabulary"
+        ],
+        "summary": "Remove a saved word",
+        "operationId": "remove_api_v1_vocabulary_saved__word_id__delete",
+        "parameters": [
+          {
+            "name": "word_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Word Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
+          }
+        }
+      }
+    },
+    "/api/v1/vocabulary/saved/{word_id}/review": {
+      "post": {
+        "tags": [
+          "Vocabulary"
+        ],
+        "summary": "Record a flashcard or quiz answer",
+        "operationId": "review_api_v1_vocabulary_saved__word_id__review_post",
+        "parameters": [
+          {
+            "name": "word_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Word Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Review"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
+          }
+        }
+      }
+    },
+    "/api/v1/vocabulary/quiz": {
+      "get": {
+        "tags": [
+          "Vocabulary"
+        ],
+        "summary": "Up to ten questions about saved words",
+        "operationId": "read_quiz_api_v1_vocabulary_quiz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/QuizQuestion"
+                  },
+                  "type": "array",
+                  "title": "Response Read Quiz Api V1 Vocabulary Quiz Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pronunciation": {
+      "get": {
+        "tags": [
+          "Pronunciation"
+        ],
+        "summary": "The latest 50 attempts",
+        "operationId": "read_attempts_api_v1_pronunciation_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PronunciationResult"
+                  },
+                  "type": "array",
+                  "title": "Response Read Attempts Api V1 Pronunciation Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Pronunciation"
+        ],
+        "summary": "Find out which words were understood",
+        "operationId": "attempt_api_v1_pronunciation_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_attempt_api_v1_pronunciation_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PronunciationResult"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/challenges/today": {
+      "get": {
+        "tags": [
+          "Challenges"
+        ],
+        "summary": "Today's challenge, and the feedback if it is done",
+        "operationId": "read_today_api_v1_challenges_today_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodaysChallenge"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/challenges/today/text": {
+      "post": {
+        "tags": [
+          "Challenges"
+        ],
+        "summary": "Answer today's challenge in writing",
+        "operationId": "answer_in_writing_api_v1_challenges_today_text_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_answer_in_writing_api_v1_challenges_today_text_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Completion"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/challenges/today/speech": {
+      "post": {
+        "tags": [
+          "Challenges"
+        ],
+        "summary": "Answer today's challenge aloud",
+        "operationId": "answer_aloud_api_v1_challenges_today_speech_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_answer_aloud_api_v1_challenges_today_speech_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Completion"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/challenges/history": {
+      "get": {
+        "tags": [
+          "Challenges"
+        ],
+        "summary": "The latest 30 finished challenges",
+        "operationId": "read_history_api_v1_challenges_history_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Completion"
+                  },
+                  "type": "array",
+                  "title": "Response Read History Api V1 Challenges History Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/progress": {
+      "get": {
+        "tags": [
+          "Progress"
+        ],
+        "summary": "Totals, streak and the last twelve weeks",
+        "operationId": "read_progress_api_v1_progress_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Progress"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "BetterExpression": {
+        "properties": {
+          "said": {
+            "type": "string",
+            "title": "Said",
+            "description": "Something the student really said"
+          },
+          "better": {
+            "type": "string",
+            "title": "Better"
+          }
+        },
+        "type": "object",
+        "required": [
+          "said",
+          "better"
+        ],
+        "title": "BetterExpression"
+      },
+      "Body_answer_aloud_api_v1_challenges_today_speech_post": {
+        "properties": {
+          "audio": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "Audio",
+            "description": "webm, ogg, m4a, mp3 or wav, up to 6 MB"
+          }
+        },
+        "type": "object",
+        "required": [
+          "audio"
+        ],
+        "title": "Body_answer_aloud_api_v1_challenges_today_speech_post"
+      },
+      "Body_answer_in_writing_api_v1_challenges_today_text_post": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "Body_answer_in_writing_api_v1_challenges_today_text_post"
+      },
+      "Body_attempt_api_v1_pronunciation_post": {
+        "properties": {
+          "target": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "[A-Za-z]",
+            "title": "Target"
+          },
+          "audio": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "Audio",
+            "description": "webm, ogg, m4a, mp3 or wav, up to 6 MB"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target",
+          "audio"
+        ],
+        "title": "Body_attempt_api_v1_pronunciation_post"
+      },
+      "Body_delete_account_api_v1_me_delete": {
+        "properties": {
+          "confirm": {
+            "type": "string",
+            "const": "DELETE",
+            "title": "Confirm",
+            "description": "Must be the word DELETE"
+          }
+        },
+        "type": "object",
+        "required": [
+          "confirm"
+        ],
+        "title": "Body_delete_account_api_v1_me_delete"
+      },
+      "Body_delete_learning_data_api_v1_me_learning_data_delete": {
+        "properties": {
+          "confirm": {
+            "type": "string",
+            "const": "DELETE",
+            "title": "Confirm",
+            "description": "Must be the word DELETE"
+          }
+        },
+        "type": "object",
+        "required": [
+          "confirm"
+        ],
+        "title": "Body_delete_learning_data_api_v1_me_learning_data_delete"
+      },
+      "Body_send_speech_api_v1_conversations__id__speech_post": {
+        "properties": {
+          "client_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{8,80}$",
+            "title": "Client Id"
+          },
+          "seconds": {
+            "type": "integer",
+            "maximum": 180.0,
+            "minimum": 1.0,
+            "title": "Seconds"
+          },
+          "audio": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "Audio",
+            "description": "webm, ogg, m4a, mp3 or wav, up to 6 MB"
+          }
+        },
+        "type": "object",
+        "required": [
+          "client_id",
+          "seconds",
+          "audio"
+        ],
+        "title": "Body_send_speech_api_v1_conversations__id__speech_post"
+      },
+      "CallAnswer": {
+        "properties": {
+          "sdp": {
+            "type": "string",
+            "title": "Sdp"
+          },
+          "seconds": {
+            "type": "integer",
+            "title": "Seconds"
+          },
+          "next_position": {
+            "type": "integer",
+            "title": "Next Position"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sdp",
+          "seconds",
+          "next_position"
+        ],
+        "title": "CallAnswer"
+      },
+      "CallOffer": {
+        "properties": {
+          "sdp": {
+            "type": "string",
+            "maxLength": 100000,
+            "minLength": 10,
+            "title": "Sdp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sdp"
+        ],
+        "title": "CallOffer"
+      },
+      "Challenge": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "instructions": {
+            "type": "string",
+            "title": "Instructions"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "beginner",
+              "intermediate",
+              "advanced"
+            ],
+            "title": "Level"
+          },
+          "seconds": {
+            "type": "integer",
+            "title": "Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "instructions",
+          "level",
+          "seconds"
+        ],
+        "title": "Challenge"
+      },
+      "Completion": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "challenge": {
+            "$ref": "#/components/schemas/Challenge"
+          },
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "feedback": {
+            "$ref": "#/components/schemas/Feedback"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "challenge",
+          "answer",
+          "feedback"
+        ],
+        "title": "Completion"
+      },
+      "Conversation": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "topic": {
+            "type": "string",
+            "title": "Topic"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "topic",
+              "daily",
+              "interview",
+              "business"
+            ],
+            "title": "Kind"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "beginner",
+              "intermediate",
+              "advanced"
+            ],
+            "title": "Level"
+          },
+          "personality": {
+            "type": "string",
+            "enum": [
+              "friendly",
+              "coach",
+              "casual",
+              "interviewer",
+              "debater"
+            ],
+            "title": "Personality"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "voice",
+              "text"
+            ],
+            "title": "Mode"
+          },
+          "minutes": {
+            "type": "integer",
+            "enum": [
+              5,
+              10,
+              15,
+              20
+            ],
+            "title": "Minutes"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "voice_seconds": {
+            "type": "integer",
+            "title": "Voice Seconds"
+          },
+          "has_report": {
+            "type": "boolean",
+            "title": "Has Report"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "topic",
+          "kind",
+          "level",
+          "personality",
+          "mode",
+          "minutes",
+          "status",
+          "started_at",
+          "ended_at",
+          "voice_seconds",
+          "has_report"
+        ],
+        "title": "Conversation"
+      },
+      "ConversationDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "topic": {
+            "type": "string",
+            "title": "Topic"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "topic",
+              "daily",
+              "interview",
+              "business"
+            ],
+            "title": "Kind"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "beginner",
+              "intermediate",
+              "advanced"
+            ],
+            "title": "Level"
+          },
+          "personality": {
+            "type": "string",
+            "enum": [
+              "friendly",
+              "coach",
+              "casual",
+              "interviewer",
+              "debater"
+            ],
+            "title": "Personality"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "voice",
+              "text"
+            ],
+            "title": "Mode"
+          },
+          "minutes": {
+            "type": "integer",
+            "enum": [
+              5,
+              10,
+              15,
+              20
+            ],
+            "title": "Minutes"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "voice_seconds": {
+            "type": "integer",
+            "title": "Voice Seconds"
+          },
+          "has_report": {
+            "type": "boolean",
+            "title": "Has Report"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            },
+            "type": "array",
+            "title": "Messages"
+          },
+          "corrections": {
+            "items": {
+              "$ref": "#/components/schemas/Correction"
+            },
+            "type": "array",
+            "title": "Corrections"
+          },
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Report"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "topic",
+          "kind",
+          "level",
+          "personality",
+          "mode",
+          "minutes",
+          "status",
+          "started_at",
+          "ended_at",
+          "voice_seconds",
+          "has_report",
+          "messages",
+          "corrections",
+          "report"
+        ],
+        "title": "ConversationDetail"
+      },
+      "Correction": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "message_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message Id"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "tense",
+              "agreement",
+              "article",
+              "preposition",
+              "plural",
+              "word_order",
+              "word_choice",
+              "spelling",
+              "other"
+            ],
+            "title": "Category"
+          },
+          "original": {
+            "type": "string",
+            "title": "Original"
+          },
+          "corrected": {
+            "type": "string",
+            "title": "Corrected"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          },
+          "rule": {
+            "type": "string",
+            "title": "Rule"
+          },
+          "natural_version": {
+            "type": "string",
+            "title": "Natural Version"
+          },
+          "examples": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Examples"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "category",
+          "original",
+          "corrected",
+          "explanation",
+          "rule",
+          "natural_version",
+          "examples",
+          "created_at"
+        ],
+        "title": "Correction"
+      },
+      "Day": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "voice_seconds": {
+            "type": "integer",
+            "title": "Voice Seconds"
+          },
+          "conversations": {
+            "type": "integer",
+            "title": "Conversations"
+          },
+          "turns": {
+            "type": "integer",
+            "title": "Turns"
+          },
+          "mistakes": {
+            "type": "integer",
+            "title": "Mistakes"
+          },
+          "words_saved": {
+            "type": "integer",
+            "title": "Words Saved"
+          },
+          "word_reviews": {
+            "type": "integer",
+            "title": "Word Reviews"
+          },
+          "pronunciation_attempts": {
+            "type": "integer",
+            "title": "Pronunciation Attempts"
+          },
+          "challenges": {
+            "type": "integer",
+            "title": "Challenges"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "voice_seconds",
+          "conversations",
+          "turns",
+          "mistakes",
+          "words_saved",
+          "word_reviews",
+          "pronunciation_attempts",
+          "challenges"
+        ],
+        "title": "Day"
+      },
       "ErrorBody": {
         "properties": {
           "code": {
@@ -99,6 +2461,37 @@
         ],
         "title": "ErrorResponse"
       },
+      "Feedback": {
+        "properties": {
+          "praise": {
+            "type": "string",
+            "title": "Praise"
+          },
+          "advice": {
+            "type": "string",
+            "title": "Advice"
+          },
+          "better_answer": {
+            "type": "string",
+            "title": "Better Answer"
+          },
+          "corrections": {
+            "items": {
+              "$ref": "#/components/schemas/Correction"
+            },
+            "type": "array",
+            "title": "Corrections"
+          }
+        },
+        "type": "object",
+        "required": [
+          "praise",
+          "advice",
+          "better_answer",
+          "corrections"
+        ],
+        "title": "Feedback"
+      },
       "FieldError": {
         "properties": {
           "field": {
@@ -116,6 +2509,52 @@
           "message"
         ],
         "title": "FieldError"
+      },
+      "GrammarResult": {
+        "properties": {
+          "is_correct": {
+            "type": "boolean",
+            "title": "Is Correct"
+          },
+          "corrected": {
+            "type": "string",
+            "title": "Corrected"
+          },
+          "natural_version": {
+            "type": "string",
+            "title": "Natural Version"
+          },
+          "corrections": {
+            "items": {
+              "$ref": "#/components/schemas/Correction"
+            },
+            "type": "array",
+            "title": "Corrections"
+          }
+        },
+        "type": "object",
+        "required": [
+          "is_correct",
+          "corrected",
+          "natural_version",
+          "corrections"
+        ],
+        "title": "GrammarResult"
+      },
+      "GrammarText": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "GrammarText"
       },
       "HealthResponse": {
         "properties": {
@@ -143,8 +2582,822 @@
         "example": {
           "service": "KothaBolo API",
           "status": "ok",
-          "version": "0.1.0"
+          "version": "1.0.0"
         }
+      },
+      "HeardWord": {
+        "properties": {
+          "word": {
+            "type": "string",
+            "title": "Word"
+          },
+          "result": {
+            "type": "string",
+            "title": "Result",
+            "description": "understood, unclear, different or missing"
+          },
+          "heard": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heard"
+          }
+        },
+        "type": "object",
+        "required": [
+          "word",
+          "result",
+          "heard"
+        ],
+        "title": "HeardWord"
+      },
+      "Me": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/Preferences"
+          },
+          "plan": {
+            "type": "string",
+            "title": "Plan"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "display_name",
+          "preferences",
+          "plan"
+        ],
+        "title": "Me"
+      },
+      "Message": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "client_id": {
+            "type": "string",
+            "title": "Client Id"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "content": {
+            "type": "string",
+            "title": "Content"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "client_id",
+          "position",
+          "role",
+          "content"
+        ],
+        "title": "Message"
+      },
+      "NewConversation": {
+        "properties": {
+          "topic": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Topic"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "topic",
+              "daily",
+              "interview",
+              "business"
+            ],
+            "title": "Kind",
+            "default": "topic"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "beginner",
+              "intermediate",
+              "advanced"
+            ],
+            "title": "Level"
+          },
+          "minutes": {
+            "type": "integer",
+            "enum": [
+              5,
+              10,
+              15,
+              20
+            ],
+            "title": "Minutes"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "voice",
+              "text"
+            ],
+            "title": "Mode"
+          },
+          "personality": {
+            "type": "string",
+            "enum": [
+              "friendly",
+              "coach",
+              "casual",
+              "interviewer",
+              "debater"
+            ],
+            "title": "Personality"
+          }
+        },
+        "type": "object",
+        "required": [
+          "topic",
+          "level",
+          "minutes",
+          "mode",
+          "personality"
+        ],
+        "title": "NewConversation"
+      },
+      "NewMessage": {
+        "properties": {
+          "client_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{8,80}$",
+            "title": "Client Id"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "client_id",
+          "text"
+        ],
+        "title": "NewMessage"
+      },
+      "Pattern": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "tense",
+              "agreement",
+              "article",
+              "preposition",
+              "plural",
+              "word_order",
+              "word_choice",
+              "spelling",
+              "other"
+            ],
+            "title": "Category"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "latest": {
+            "$ref": "#/components/schemas/Correction"
+          }
+        },
+        "type": "object",
+        "required": [
+          "category",
+          "count",
+          "latest"
+        ],
+        "title": "Pattern",
+        "description": "A kind of mistake that keeps coming back."
+      },
+      "PlanLimits": {
+        "properties": {
+          "plan": {
+            "type": "string",
+            "title": "Plan"
+          },
+          "messages": {
+            "type": "integer",
+            "title": "Messages"
+          },
+          "voice_seconds": {
+            "type": "integer",
+            "title": "Voice Seconds"
+          },
+          "checks": {
+            "type": "integer",
+            "title": "Checks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan",
+          "messages",
+          "voice_seconds",
+          "checks"
+        ],
+        "title": "PlanLimits"
+      },
+      "Preferences": {
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "beginner",
+              "intermediate",
+              "advanced"
+            ],
+            "title": "Level"
+          },
+          "personality": {
+            "type": "string",
+            "enum": [
+              "friendly",
+              "coach",
+              "casual",
+              "interviewer",
+              "debater"
+            ],
+            "title": "Personality"
+          },
+          "correction": {
+            "type": "string",
+            "enum": [
+              "gentle",
+              "normal",
+              "detailed"
+            ],
+            "title": "Correction"
+          },
+          "explanation_language": {
+            "type": "string",
+            "enum": [
+              "english",
+              "bangla"
+            ],
+            "title": "Explanation Language"
+          },
+          "voice": {
+            "type": "string",
+            "enum": [
+              "marin",
+              "cedar",
+              "coral",
+              "sage",
+              "ash",
+              "verse"
+            ],
+            "title": "Voice"
+          },
+          "accent": {
+            "type": "string",
+            "enum": [
+              "american",
+              "british",
+              "indian"
+            ],
+            "title": "Accent"
+          },
+          "speed": {
+            "type": "number",
+            "title": "Speed"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "voice",
+              "text"
+            ],
+            "title": "Mode"
+          },
+          "minutes": {
+            "type": "integer",
+            "enum": [
+              5,
+              10,
+              15,
+              20
+            ],
+            "title": "Minutes"
+          },
+          "daily_goal_minutes": {
+            "type": "integer",
+            "title": "Daily Goal Minutes"
+          },
+          "favourite_topics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Favourite Topics"
+          },
+          "theme": {
+            "type": "string",
+            "enum": [
+              "light",
+              "dark"
+            ],
+            "title": "Theme"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "level",
+          "personality",
+          "correction",
+          "explanation_language",
+          "voice",
+          "accent",
+          "speed",
+          "mode",
+          "minutes",
+          "daily_goal_minutes",
+          "favourite_topics",
+          "theme",
+          "timezone"
+        ],
+        "title": "Preferences"
+      },
+      "PreferencesChange": {
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "beginner",
+              "intermediate",
+              "advanced"
+            ],
+            "title": "Level"
+          },
+          "personality": {
+            "type": "string",
+            "enum": [
+              "friendly",
+              "coach",
+              "casual",
+              "interviewer",
+              "debater"
+            ],
+            "title": "Personality"
+          },
+          "correction": {
+            "type": "string",
+            "enum": [
+              "gentle",
+              "normal",
+              "detailed"
+            ],
+            "title": "Correction"
+          },
+          "explanation_language": {
+            "type": "string",
+            "enum": [
+              "english",
+              "bangla"
+            ],
+            "title": "Explanation Language"
+          },
+          "voice": {
+            "type": "string",
+            "enum": [
+              "marin",
+              "cedar",
+              "coral",
+              "sage",
+              "ash",
+              "verse"
+            ],
+            "title": "Voice"
+          },
+          "accent": {
+            "type": "string",
+            "enum": [
+              "american",
+              "british",
+              "indian"
+            ],
+            "title": "Accent"
+          },
+          "speed": {
+            "type": "number",
+            "maximum": 1.3,
+            "minimum": 0.7,
+            "title": "Speed"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "voice",
+              "text"
+            ],
+            "title": "Mode"
+          },
+          "minutes": {
+            "type": "integer",
+            "enum": [
+              5,
+              10,
+              15,
+              20
+            ],
+            "title": "Minutes"
+          },
+          "daily_goal_minutes": {
+            "type": "integer",
+            "maximum": 120.0,
+            "minimum": 1.0,
+            "title": "Daily Goal Minutes"
+          },
+          "favourite_topics": {
+            "items": {
+              "type": "string",
+              "maxLength": 100,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Favourite Topics"
+          },
+          "theme": {
+            "type": "string",
+            "enum": [
+              "light",
+              "dark"
+            ],
+            "title": "Theme"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone"
+          }
+        },
+        "type": "object",
+        "title": "PreferencesChange",
+        "description": "Send only what should change."
+      },
+      "ProfileChange": {
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Display Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "display_name"
+        ],
+        "title": "ProfileChange"
+      },
+      "Progress": {
+        "properties": {
+          "today": {
+            "type": "string",
+            "format": "date",
+            "title": "Today"
+          },
+          "current_streak": {
+            "type": "integer",
+            "title": "Current Streak"
+          },
+          "longest_streak": {
+            "type": "integer",
+            "title": "Longest Streak"
+          },
+          "total_voice_seconds": {
+            "type": "integer",
+            "title": "Total Voice Seconds"
+          },
+          "total_conversations": {
+            "type": "integer",
+            "title": "Total Conversations"
+          },
+          "total_turns": {
+            "type": "integer",
+            "title": "Total Turns"
+          },
+          "total_mistakes": {
+            "type": "integer",
+            "title": "Total Mistakes"
+          },
+          "total_challenges": {
+            "type": "integer",
+            "title": "Total Challenges"
+          },
+          "total_pronunciation_attempts": {
+            "type": "integer",
+            "title": "Total Pronunciation Attempts"
+          },
+          "saved_words": {
+            "type": "integer",
+            "title": "Saved Words"
+          },
+          "learned_words": {
+            "type": "integer",
+            "title": "Learned Words"
+          },
+          "daily_goal_minutes": {
+            "type": "integer",
+            "title": "Daily Goal Minutes"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/Day"
+            },
+            "type": "array",
+            "title": "Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "today",
+          "current_streak",
+          "longest_streak",
+          "total_voice_seconds",
+          "total_conversations",
+          "total_turns",
+          "total_mistakes",
+          "total_challenges",
+          "total_pronunciation_attempts",
+          "saved_words",
+          "learned_words",
+          "daily_goal_minutes",
+          "days"
+        ],
+        "title": "Progress"
+      },
+      "PronunciationResult": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "target": {
+            "type": "string",
+            "title": "Target"
+          },
+          "heard": {
+            "type": "string",
+            "title": "Heard"
+          },
+          "words": {
+            "items": {
+              "$ref": "#/components/schemas/HeardWord"
+            },
+            "type": "array",
+            "title": "Words"
+          },
+          "understood_percent": {
+            "type": "integer",
+            "title": "Understood Percent"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "target",
+          "heard",
+          "words",
+          "understood_percent",
+          "created_at"
+        ],
+        "title": "PronunciationResult"
+      },
+      "PublicConfig": {
+        "properties": {
+          "supabase_url": {
+            "type": "string",
+            "title": "Supabase Url"
+          },
+          "supabase_publishable_key": {
+            "type": "string",
+            "title": "Supabase Publishable Key"
+          }
+        },
+        "type": "object",
+        "required": [
+          "supabase_url",
+          "supabase_publishable_key"
+        ],
+        "title": "PublicConfig",
+        "description": "What the website and app need to log students in. Nothing here is secret."
+      },
+      "QuizQuestion": {
+        "properties": {
+          "word": {
+            "$ref": "#/components/schemas/Word"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "word",
+          "options",
+          "answer"
+        ],
+        "title": "QuizQuestion"
+      },
+      "Report": {
+        "properties": {
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "strengths": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Strengths"
+          },
+          "improvements": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Improvements"
+          },
+          "fluency": {
+            "type": "string",
+            "title": "Fluency"
+          },
+          "better_expressions": {
+            "items": {
+              "$ref": "#/components/schemas/BetterExpression"
+            },
+            "type": "array",
+            "title": "Better Expressions"
+          },
+          "new_words": {
+            "items": {
+              "$ref": "#/components/schemas/Word"
+            },
+            "type": "array",
+            "title": "New Words"
+          },
+          "next_topic": {
+            "type": "string",
+            "title": "Next Topic"
+          },
+          "next_reason": {
+            "type": "string",
+            "title": "Next Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "summary",
+          "strengths",
+          "improvements",
+          "fluency",
+          "better_expressions",
+          "new_words",
+          "next_topic",
+          "next_reason"
+        ],
+        "title": "Report"
+      },
+      "Review": {
+        "properties": {
+          "correct": {
+            "type": "boolean",
+            "title": "Correct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "correct"
+        ],
+        "title": "Review"
+      },
+      "SavedWord": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "word": {
+            "type": "string",
+            "title": "Word"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "beginner",
+              "intermediate",
+              "advanced"
+            ],
+            "title": "Level"
+          },
+          "phonetic": {
+            "type": "string",
+            "title": "Phonetic"
+          },
+          "meaning": {
+            "type": "string",
+            "title": "Meaning"
+          },
+          "bangla": {
+            "type": "string",
+            "title": "Bangla"
+          },
+          "example": {
+            "type": "string",
+            "title": "Example"
+          },
+          "synonyms": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Synonyms"
+          },
+          "antonyms": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Antonyms"
+          },
+          "saved": {
+            "type": "boolean",
+            "title": "Saved",
+            "default": false
+          },
+          "box": {
+            "type": "integer",
+            "title": "Box"
+          },
+          "due_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Due On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "word",
+          "level",
+          "phonetic",
+          "meaning",
+          "bangla",
+          "example",
+          "synonyms",
+          "antonyms",
+          "box",
+          "due_on"
+        ],
+        "title": "SavedWord"
       },
       "SetupItem": {
         "properties": {
@@ -160,9 +3413,15 @@
             "type": "string",
             "title": "Name"
           },
-          "keys_added": {
-            "type": "boolean",
-            "title": "Keys Added"
+          "status": {
+            "type": "string",
+            "enum": [
+              "working",
+              "keys_missing",
+              "tables_missing",
+              "problem"
+            ],
+            "title": "Status"
           },
           "missing": {
             "items": {
@@ -171,18 +3430,18 @@
             "type": "array",
             "title": "Missing"
           },
-          "needed_in_phase": {
-            "type": "integer",
-            "title": "Needed In Phase"
+          "message": {
+            "type": "string",
+            "title": "Message"
           }
         },
         "type": "object",
         "required": [
           "id",
           "name",
-          "keys_added",
+          "status",
           "missing",
-          "needed_in_phase"
+          "message"
         ],
         "title": "SetupItem"
       },
@@ -201,6 +3460,250 @@
           "items"
         ],
         "title": "SetupResponse"
+      },
+      "SpokenLine": {
+        "properties": {
+          "client_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{8,80}$",
+            "title": "Client Id"
+          },
+          "position": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Position"
+          },
+          "role": {
+            "type": "string",
+            "pattern": "^(student|tutor)$",
+            "title": "Role"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 8000,
+            "minLength": 1,
+            "title": "Content"
+          }
+        },
+        "type": "object",
+        "required": [
+          "client_id",
+          "position",
+          "role",
+          "content"
+        ],
+        "title": "SpokenLine"
+      },
+      "SpokenLines": {
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/SpokenLine"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lines"
+        ],
+        "title": "SpokenLines"
+      },
+      "SubscriptionInfo": {
+        "properties": {
+          "plan": {
+            "type": "string",
+            "title": "Plan"
+          },
+          "current_period_end": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Period End"
+          },
+          "today": {
+            "items": {
+              "$ref": "#/components/schemas/UsageLine"
+            },
+            "type": "array",
+            "title": "Today"
+          },
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/PlanLimits"
+            },
+            "type": "array",
+            "title": "Plans"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan",
+          "current_period_end",
+          "today",
+          "plans"
+        ],
+        "title": "SubscriptionInfo"
+      },
+      "TodaysChallenge": {
+        "properties": {
+          "challenge": {
+            "$ref": "#/components/schemas/Challenge"
+          },
+          "completion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Completion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "challenge",
+          "completion"
+        ],
+        "title": "TodaysChallenge"
+      },
+      "Turn": {
+        "properties": {
+          "student": {
+            "$ref": "#/components/schemas/Message"
+          },
+          "tutor": {
+            "$ref": "#/components/schemas/Message"
+          },
+          "corrections": {
+            "items": {
+              "$ref": "#/components/schemas/Correction"
+            },
+            "type": "array",
+            "title": "Corrections"
+          },
+          "new_word": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Word"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "student",
+          "tutor",
+          "corrections",
+          "new_word"
+        ],
+        "title": "Turn",
+        "description": "What the student said, and the tutor's answer to it."
+      },
+      "UsageLine": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "used": {
+            "type": "integer",
+            "title": "Used"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "used",
+          "limit"
+        ],
+        "title": "UsageLine"
+      },
+      "Word": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "word": {
+            "type": "string",
+            "title": "Word"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "beginner",
+              "intermediate",
+              "advanced"
+            ],
+            "title": "Level"
+          },
+          "phonetic": {
+            "type": "string",
+            "title": "Phonetic"
+          },
+          "meaning": {
+            "type": "string",
+            "title": "Meaning"
+          },
+          "bangla": {
+            "type": "string",
+            "title": "Bangla"
+          },
+          "example": {
+            "type": "string",
+            "title": "Example"
+          },
+          "synonyms": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Synonyms"
+          },
+          "antonyms": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Antonyms"
+          },
+          "saved": {
+            "type": "boolean",
+            "title": "Saved",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "word",
+          "level",
+          "phonetic",
+          "meaning",
+          "bangla",
+          "example",
+          "synonyms",
+          "antonyms"
+        ],
+        "title": "Word"
       }
     }
   }

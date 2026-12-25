@@ -27,6 +27,21 @@ class Settings(BaseSettings):
     # SecretStr prints as ******** so that a key cannot leak into logs by accident.
     supabase_secret_key: SecretStr | None = None
     openai_api_key: SecretStr | None = None
+    # Leave empty to use OpenAI itself. The automatic tests point this at a stand-in.
+    openai_base_url: str | None = None
+
+    # Models can be changed here without touching the code. Checked on 25 December 2026.
+    openai_text_model: str = "gpt-6-luna"
+    openai_voice_model: str = "gpt-realtime-2.1-mini"
+    openai_transcribe_model: str = "gpt-transcribe"
+
+    # Daily limits start again at midnight in this time zone.
+    limits_timezone: str = "Asia/Dhaka"
+
+    @field_validator("supabase_url")
+    @classmethod
+    def clean_supabase_url(cls, value: str | None) -> str | None:
+        return value.strip().rstrip("/").removesuffix("/rest/v1") if value else value
 
     @field_validator("supabase_publishable_key")
     @classmethod

@@ -29,24 +29,36 @@ def client(**values) -> TestClient:
 def test_health():
     response = client().get("/api/v1/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "service": "KothaBolo API", "version": "0.1.0"}
+    assert response.json() == {"status": "ok", "service": "KothaBolo API", "version": "1.0.0"}
 
 
 def test_setup_lists_what_is_missing():
     items = client(supabase_url="https://example.supabase.co").get("/api/v1/setup").json()["items"]
     supabase, openai = items
-    assert supabase["keys_added"] is False
+    assert supabase["status"] == "keys_missing"
     assert supabase["missing"] == ["SUPABASE_PUBLISHABLE_KEY", "SUPABASE_SECRET_KEY"]
     assert openai["missing"] == ["OPENAI_API_KEY"]
 
 
 def test_setup_never_returns_a_key():
-    response = client(supabase_secret_key=FAKE_SECRET, openai_api_key="fake-openai").get(
-        "/api/v1/setup"
-    )
-    assert response.json()["items"][1]["keys_added"] is True
+    # Port 9 answers nobody, so this also shows what happens without a connection.
+    response = client(
+        supabase_url="http://127.0.0.1:9",
+        supabase_publishable_key="sb_publishable_x",
+        supabase_secret_key=FAKE_SECRET,
+        openai_api_key="fake-openai",
+        openai_base_url="http://127.0.0.1:9",
+    ).get("/api/v1/setup")
+    assert [item["status"] for item in response.json()["items"]] == ["problem", "problem"]
     assert FAKE_SECRET not in response.text
     assert "fake-openai" not in response.text
+
+
+def test_without_keys_the_app_explains_itself():
+    api = client()
+    for path in ("config", "me", "progress"):
+        reply = api.get(f"/api/v1/{path}")
+        assert (reply.status_code, reply.json()["error"]["code"]) == (503, "not_set_up")
 
 
 def test_production_hides_setup_and_docs():
