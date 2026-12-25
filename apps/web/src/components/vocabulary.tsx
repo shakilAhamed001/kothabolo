@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { QuizQuestion, SavedWord } from "@/lib/client";
-import { count } from "@/lib/practice";
+import { count, toReview } from "@/lib/practice";
 import { api } from "@/lib/session";
 import { useAction, useLoad } from "@/lib/use-load";
 import { Button } from "./ui/button";
@@ -76,11 +76,7 @@ export function VocabularyPage() {
 
 /** Words that are due come first. Every answer decides when the word returns. */
 function Flashcards({ words, onFinish }: { words: SavedWord[]; onFinish: () => void }) {
-  const [round] = useState(() => {
-    const today = new Date().toLocaleDateString("en-CA"); // 2026-12-25
-    const due = words.filter(({ due_on }) => due_on <= today);
-    return (due.length ? due : words).slice(0, 20);
-  });
+  const [round] = useState(() => toReview(words));
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
   const [known, setKnown] = useState(0);

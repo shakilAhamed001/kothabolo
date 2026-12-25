@@ -40,7 +40,7 @@ export function Choice<T extends string | number>(props: Props<T>) {
 const styles = StyleSheet.create({
   legend: { marginBottom: 8 },
   options: { gap: 8 },
-  row: { flexDirection: 'row' },
+  row: { flexDirection: 'row', flexWrap: 'wrap' },
   option: {
     minHeight: 50,
     justifyContent: 'center',
@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: colors.card,
   },
-  rowOption: { flex: 1, paddingHorizontal: 12 },
+  rowOption: { flexGrow: 1, flexBasis: 0, minWidth: 64, paddingHorizontal: 12 },
   centered: { alignItems: 'center' },
   checked: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
   about: { fontSize: 15, lineHeight: 21, color: colors.inkSoft },

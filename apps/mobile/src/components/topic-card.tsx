@@ -3,7 +3,7 @@ import { Pressable, StyleSheet } from 'react-native';
 import { colors } from '@/constants/theme';
 import { Body, Label } from './typography';
 
-type Props = { title: string; question: string; selected?: boolean; onPress: () => void };
+type Props = { title: string; question?: string; selected?: boolean; onPress: () => void };
 
 export function TopicCard({ title, question, selected = false, onPress }: Props) {
   return (
@@ -13,7 +13,7 @@ export function TopicCard({ title, question, selected = false, onPress }: Props)
       onPress={onPress}
       style={({ pressed }) => [styles.card, selected && styles.selected, pressed && styles.pressed]}>
       <Label>{title}</Label>
-      <Body style={styles.question}>{question}</Body>
+      {question && <Body style={styles.question}>{question}</Body>}
     </Pressable>
   );
 }

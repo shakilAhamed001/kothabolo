@@ -1,21 +1,13 @@
 "use client";
 
-import { inMinutes, plans } from "@/lib/practice";
+import { longDate, plans, usageAmount, usageNames } from "@/lib/practice";
 import { api } from "@/lib/session";
 import { useLoad } from "@/lib/use-load";
-import { longDate } from "./history";
 import { PlanTable } from "./plan-table";
 import { Meter } from "./ui/meter";
 import { Card, Title } from "./ui/section";
 import { Notice } from "./ui/notice";
 import { Loaded } from "./ui/state";
-
-const usageNames: Record<string, string> = {
-  messages: "Messages to the tutor",
-  voice_seconds: "Live voice",
-  checks: "Grammar, pronunciation and challenge checks",
-};
-const amount = (kind: string, value: number) => (kind === "voice_seconds" ? inMinutes(value) : String(value));
 
 export function SubscriptionPage() {
   const result = useLoad(api.subscription);
@@ -37,7 +29,7 @@ export function SubscriptionPage() {
                     <p className="flex justify-between gap-4">
                       <span className="font-semibold">{usageNames[kind]}</span>
                       <span className="shrink-0">
-                        {amount(kind, used)} of {amount(kind, limit)}
+                        {usageAmount(kind, used)} of {usageAmount(kind, limit)}
                       </span>
                     </p>
                     <Meter label={usageNames[kind]} max={limit} value={used} />

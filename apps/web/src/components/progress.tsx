@@ -1,10 +1,9 @@
 "use client";
 
-import type { Progress } from "@/lib/client";
-import { count, inMinutes, mistakes } from "@/lib/practice";
+import { count, hasPractised, inMinutes, minutesByDay, mistakes, mistakesByWeek } from "@/lib/practice";
 import { api } from "@/lib/session";
 import { useLoad } from "@/lib/use-load";
-import { BarChart, type Bar } from "./bar-chart";
+import { BarChart } from "./bar-chart";
 import { TutorAvatar } from "./tutor-avatar";
 import { ButtonLink } from "./ui/button";
 import { Card, Stat, Title } from "./ui/section";
@@ -15,45 +14,13 @@ const loadProgress = async () => {
   return { progress, patterns };
 };
 
-// Days arrive as "2026-12-25". Noon avoids a different date in other time zones.
-const shortDay = (day: string) =>
-  new Date(`${day}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-
-const speaking = (days: Progress["days"]): Bar[] =>
-  days.slice(-14).map(({ day, voice_seconds }) => ({
-    label: shortDay(day),
-    value: voice_seconds / 60,
-    detail: `${inMinutes(voice_seconds)} spoken`,
-  }));
-
-/** Mistakes for every ten things the student said, week by week. Weeks without practice are left out. */
-function accuracy(days: Progress["days"]): Bar[] {
-  const weeks: Bar[] = [];
-  for (let start = 0; start < days.length; start += 7) {
-    const week = days.slice(start, start + 7);
-    const turns = week.reduce((sum, day) => sum + day.turns, 0);
-    const wrong = week.reduce((sum, day) => sum + day.mistakes, 0);
-    if (!turns) continue;
-    const rate = Math.round((wrong / turns) * 100) / 10;
-    weeks.push({
-      label: shortDay(week[0].day),
-      value: rate,
-      detail: `${count(wrong, "mistake")} in ${count(turns, "answer")}`,
-    });
-  }
-  return weeks;
-}
-
 export function ProgressPage() {
   const result = useLoad(loadProgress);
   return (
     <Loaded result={result}>
       {({ progress, patterns }) => {
-        const started = progress.days.some((day) =>
-          Object.entries(day).some(([name, value]) => name !== "day" && Number(value) > 0),
-        );
-        if (!started && progress.longest_streak === 0) return <Empty />;
-        const weeks = accuracy(progress.days);
+        if (!hasPractised(progress)) return <Empty />;
+        const weeks = mistakesByWeek(progress.days);
         const most = Math.max(...patterns.map((pattern) => pattern.count));
         return (
           <>
@@ -73,7 +40,7 @@ export function ProgressPage() {
                 <BarChart
                   title="Minutes spoken, last 14 days"
                   unit="min"
-                  bars={speaking(progress.days)}
+                  bars={minutesByDay(progress.days)}
                   goal={{ value: progress.daily_goal_minutes, label: "Your goal" }}
                 />
               </Card>

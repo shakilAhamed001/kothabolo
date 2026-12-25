@@ -1,6 +1,7 @@
 "use client";
 
 import { createClient as createSupabase, type SupabaseClient } from "@supabase/supabase-js";
+import { useRouter } from "next/navigation";
 import { createContext, use, useCallback, useEffect, useMemo, useState } from "react";
 import { createClient, messageOf, type Me } from "./client";
 
@@ -65,6 +66,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [connection, setConnection] = useState<SupabaseClient["auth"] | null>(null);
   const [recovering, setRecovering] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const router = useRouter();
 
   useEffect(() => {
     let current = true;
@@ -93,7 +95,11 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         if (!current) return;
         setConnection(supabaseAuth);
         const { data } = supabaseAuth.onAuthStateChange((event, login) => {
-          if (event === "PASSWORD_RECOVERY") setRecovering(true);
+          if (event === "PASSWORD_RECOVERY") {
+            setRecovering(true);
+            // Links that were requested in the Android app open the home page.
+            router.replace("/reset-password");
+          }
           if (login) {
             // Supabase asks not to call it again from inside this function, so wait a moment.
             setTimeout(() => void open(login.user.id));
@@ -110,7 +116,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       current = false;
       unsubscribe();
     };
-  }, [attempt]);
+  }, [attempt, router]);
 
   const setMe = useCallback((me: Me) => setSession({ status: "in", me }), []);
   const finishRecovering = useCallback(() => setRecovering(false), []);

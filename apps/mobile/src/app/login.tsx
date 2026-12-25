@@ -5,8 +5,8 @@ import { Button } from '@/components/button';
 
 export default function LoginScreen() {
   return (
-    <AccountForm title="Welcome back" ask={['email', 'password']} action="Log in">
-      <Button look="soft" label="Create an account" onPress={() => router.replace('/register')} />
+    <AccountForm kind="login">
+      <Button look="soft" label="Create an account" onPress={() => router.push('/register')} />
       <Button look="soft" label="Forgot your password?" onPress={() => router.push('/forgot-password')} />
     </AccountForm>
   );

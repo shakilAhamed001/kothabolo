@@ -25,8 +25,9 @@ export type TodaysChallenge = Schemas["TodaysChallenge"];
 export type Completion = Schemas["Completion"];
 export type Progress = Schemas["Progress"];
 
-/** A recording. Browsers have a Blob. React Native sends a file by its address on the phone. */
-export type Recording = { audio: Blob | { uri: string; name: string; type: string }; seconds: number };
+/** What was recorded. Browsers have a Blob. In the Android app, Expo reads the bytes of a file. */
+type Audio = Blob | { name: string; type: string; bytes: () => Promise<Uint8Array> };
+export type Recording = { audio: Audio; seconds: number };
 
 /** An error whose message is safe to show to the student. */
 export class ApiError extends Error {

@@ -4,7 +4,7 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import type { Conversation } from "@/lib/client";
-import { inMinutes, levels, nameOf } from "@/lib/practice";
+import { inMinutes, levels, longDate, nameOf } from "@/lib/practice";
 import { api } from "@/lib/session";
 import { useAction, useLoad } from "@/lib/use-load";
 import { Button, ButtonLink } from "./ui/button";
@@ -13,9 +13,6 @@ import { Loaded, Problem } from "./ui/state";
 
 const PAGE = 20;
 const loadFirst = () => api.conversations();
-
-export const longDate = (moment: string) =>
-  new Date(moment).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
 export function HistoryPage() {
   const first = useLoad(loadFirst);

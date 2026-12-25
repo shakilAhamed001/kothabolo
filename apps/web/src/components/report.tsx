@@ -3,11 +3,10 @@
 import { useParams, useRouter } from "next/navigation";
 import { useCallback } from "react";
 import type { ConversationDetail } from "@/lib/client";
-import { inMinutes, levels, nameOf } from "@/lib/practice";
+import { inMinutes, levels, longDate, nameOf } from "@/lib/practice";
 import { api } from "@/lib/session";
 import { useAction, useLoad } from "@/lib/use-load";
 import { CorrectionCard } from "./correction-card";
-import { longDate } from "./history";
 import { Button, ButtonLink } from "./ui/button";
 import { Card } from "./ui/section";
 import { Loaded, Loading, Problem } from "./ui/state";

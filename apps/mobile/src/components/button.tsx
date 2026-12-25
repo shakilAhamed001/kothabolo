@@ -7,13 +7,13 @@ import { Label } from './typography';
 type Props = {
   label: string;
   onPress: () => void;
-  look?: 'primary' | 'soft';
+  look?: 'primary' | 'soft' | 'danger';
   icon?: LucideIcon;
   disabled?: boolean;
 };
 
 export function Button({ label, onPress, look = 'primary', icon: Icon, disabled = false }: Props) {
-  const color = disabled ? colors.muted : look === 'primary' ? '#FFFFFF' : colors.primaryDark;
+  const color = disabled ? colors.muted : { primary: '#FFFFFF', soft: colors.primaryDark, danger: colors.danger }[look];
   return (
     <Pressable
       accessibilityRole="button"
@@ -22,7 +22,7 @@ export function Button({ label, onPress, look = 'primary', icon: Icon, disabled 
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: look === 'primary' ? colors.primary : colors.primarySoft },
+        styles[look],
         disabled && styles.disabled,
         pressed && styles.pressed,
       ]}>
@@ -42,6 +42,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     borderRadius: 16,
   },
+  primary: { backgroundColor: colors.primary },
+  soft: { backgroundColor: colors.primarySoft },
+  danger: { borderWidth: 1, borderColor: colors.danger },
   disabled: { backgroundColor: colors.line },
   pressed: { opacity: 0.8 },
 });

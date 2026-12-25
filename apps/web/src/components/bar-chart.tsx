@@ -1,17 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { tidy, type Bar } from "@/lib/practice";
 
-export type Bar = { label: string; value: number; detail: string };
 type Props = { title: string; bars: Bar[]; goal?: { value: number; label: string }; unit: string };
 
 const HEIGHT = 160;
-
-/** Rounds up to a tidy number, so the axis reads 5, 10, 20 and not 17.3. */
-function tidy(value: number) {
-  const size = 10 ** Math.floor(Math.log10(value));
-  return [1, 2, 5, 10].map((step) => step * size).find((step) => step >= value)!;
-}
 
 /** One series of bars. Point at a bar, or move with the arrow keys, to read it. */
 export function BarChart({ title, bars, goal, unit }: Props) {

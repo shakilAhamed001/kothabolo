@@ -2,19 +2,11 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
+import { LinkRow } from '@/components/link-row';
 import { Screen } from '@/components/screen';
-import { Body, Heading, Label, Title } from '@/components/typography';
+import { Body, Heading, Title } from '@/components/typography';
 import { colors } from '@/constants/theme';
-
-const coming = [
-  ['Daily conversation', 'Short talks about ordinary life'],
-  ['Interview practice', 'Answer real interview questions'],
-  ['Business English', 'Meetings, calls and presentations'],
-  ['Daily challenge', 'One speaking task a day'],
-  ['Grammar', 'Check a sentence and learn the rule'],
-  ['Vocabulary', 'Save words and review them'],
-  ['Pronunciation', 'Listen, repeat and compare'],
-];
+import { kinds } from '@/lib/practice';
 
 export default function PracticeScreen() {
   return (
@@ -25,14 +17,14 @@ export default function PracticeScreen() {
         <Body style={styles.heroText}>Choose a topic, your level and how long you want to talk.</Body>
         <Button label="Choose a topic" onPress={() => router.navigate('/topics')} />
       </View>
-      <Heading>Coming later</Heading>
       <View>
-        {coming.map(([name, about]) => (
-          <View key={name} style={styles.item}>
-            <Label>{name}</Label>
-            <Body>{about}</Body>
-          </View>
+        {kinds.map(({ id, name, about }) => (
+          <LinkRow key={id} href={{ pathname: '/kind/[kind]', params: { kind: id } }} title={name} about={about} />
         ))}
+        <LinkRow href="/challenge" title="Daily challenge" about="One speaking task a day" />
+        <LinkRow href="/grammar" title="Grammar" about="Check a sentence and learn the rule" />
+        <LinkRow href="/vocabulary" title="Vocabulary" about="Save words and review them" />
+        <LinkRow href="/pronunciation" title="Pronunciation" about="Listen, repeat and compare" />
       </View>
     </Screen>
   );
@@ -42,5 +34,4 @@ const styles = StyleSheet.create({
   hero: { gap: 8, padding: 24, borderRadius: 28, backgroundColor: colors.ink },
   heroTitle: { color: '#FFFFFF' },
   heroText: { marginBottom: 10, color: colors.onInk },
-  item: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
 });

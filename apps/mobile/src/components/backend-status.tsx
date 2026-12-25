@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { colors, shadow } from '@/constants/theme';
-import { apiUrl, getHealth, type Health } from '@/lib/api';
+import type { Health } from '@/lib/client';
+import { api, apiUrl } from '@/lib/session';
 import { Button } from './button';
 import { Body, Heading, Label } from './typography';
 
@@ -10,7 +11,7 @@ type State = { step: 'loading' } | { step: 'offline' } | { step: 'ready'; health
 
 async function load(): Promise<State> {
   try {
-    return { step: 'ready', health: await getHealth() };
+    return { step: 'ready', health: await api.health() };
   } catch {
     return { step: 'offline' };
   }

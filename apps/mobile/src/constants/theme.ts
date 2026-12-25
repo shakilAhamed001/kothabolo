@@ -14,6 +14,7 @@ export const colors = {
   field: '#94A3B8',
   onInk: '#DBEAFE',
   success: '#15803D',
+  warning: '#B45309',
   danger: '#B91C1C',
 } as const;
 
@@ -24,3 +25,5 @@ export const fonts = {
 } as const;
 
 export const shadow = { boxShadow: '0 12px 32px rgba(37, 99, 235, 0.1)' } as const;
+
+export const card = { gap: 10, padding: 20, borderRadius: 24, backgroundColor: colors.card, ...shadow } as const;

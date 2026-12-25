@@ -55,3 +55,65 @@ export const inMinutes = (seconds: number) => `${seconds > 0 ? Math.max(1, Math.
 
 /** "One day", "2 days". */
 export const count = (number: number, one: string, many = `${one}s`) => `${number} ${number === 1 ? one : many}`;
+
+/** "2026-12-25T10:00:00Z" becomes "25 December 2026". */
+export const longDate = (moment: string) =>
+  new Date(moment).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+
+// Charts ----------------------------------------------------------------------------------
+
+type Day = Schemas["Day"];
+export type Bar = { label: string; value: number; detail: string };
+
+// Days arrive as "2026-12-25". Noon avoids a different date in other time zones.
+const shortDay = (day: string) =>
+  new Date(`${day}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+
+export const minutesByDay = (days: Day[]): Bar[] =>
+  days.slice(-14).map(({ day, voice_seconds }) => ({
+    label: shortDay(day),
+    value: voice_seconds / 60,
+    detail: `${inMinutes(voice_seconds)} spoken`,
+  }));
+
+/** Mistakes in every ten things the student said. Weeks without practice are left out. */
+export function mistakesByWeek(days: Day[]): Bar[] {
+  const weeks: Bar[] = [];
+  for (let start = 0; start < days.length; start += 7) {
+    const week = days.slice(start, start + 7);
+    const turns = week.reduce((sum, day) => sum + day.turns, 0);
+    const wrong = week.reduce((sum, day) => sum + day.mistakes, 0);
+    if (!turns) continue;
+    weeks.push({
+      label: shortDay(week[0].day),
+      value: Math.round((wrong / turns) * 100) / 10,
+      detail: `${count(wrong, "mistake")} in ${count(turns, "answer")}`,
+    });
+  }
+  return weeks;
+}
+
+/** Rounds up to a tidy number, so a chart ends at 5, 10 or 20 and not at 17.3. */
+export function tidy(value: number) {
+  const size = 10 ** Math.floor(Math.log10(value));
+  return [1, 2, 5, 10].map((step) => step * size).find((step) => step >= value)!;
+}
+
+export const hasPractised = ({ days, longest_streak }: Schemas["Progress"]) =>
+  longest_streak > 0 ||
+  days.some((day) => Object.entries(day).some(([name, value]) => name !== "day" && Number(value) > 0));
+
+/** The words to review now: those that are due, or all of them when none is. */
+export function toReview(words: Schemas["SavedWord"][]) {
+  const today = new Date().toLocaleDateString("en-CA"); // 2026-12-25
+  const due = words.filter(({ due_on }) => due_on <= today);
+  return (due.length ? due : words).slice(0, 20);
+}
+
+export const usageNames: Record<string, string> = {
+  messages: "Messages to the tutor",
+  voice_seconds: "Live voice",
+  checks: "Grammar, pronunciation and challenge checks",
+};
+export const usageAmount = (kind: string, value: number) =>
+  kind === "voice_seconds" ? inMinutes(value) : String(value);
