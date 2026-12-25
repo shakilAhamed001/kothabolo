@@ -10,6 +10,7 @@ import { TopicCards } from "./topic-cards";
 import { TutorAvatar } from "./tutor-avatar";
 import { Button, ButtonLink } from "./ui/button";
 import { inputStyle } from "./ui/field";
+import { Meter } from "./ui/meter";
 import { Card } from "./ui/section";
 import { Loaded } from "./ui/state";
 
@@ -87,12 +88,9 @@ function Today({ home: { progress, conversations, challenge, patterns } }: { hom
       <Card>
         <h2 className="text-xl">Today</h2>
         <p className="mt-2 text-3xl font-bold">{inMinutes(spoken)} spoken</p>
-        <progress
-          aria-label="Today’s speaking goal"
-          max={goal}
-          value={Math.min(spoken, goal)}
-          className="mt-3 h-3 w-full accent-primary"
-        />
+        <div className="mt-3">
+          <Meter label="Today’s speaking goal" max={goal} value={spoken} />
+        </div>
         <p className="mt-1 text-muted">
           {spoken >= goal ? "You reached your goal." : `Your goal is ${progress.daily_goal_minutes} min.`}
         </p>

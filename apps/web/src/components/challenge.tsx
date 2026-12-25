@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Completion, Recording } from "@/lib/client";
-import { clock, count } from "@/lib/practice";
+import { count } from "@/lib/practice";
 import { api } from "@/lib/session";
 import { useAction, useLoad } from "@/lib/use-load";
 import { CorrectionCard } from "./correction-card";
@@ -65,7 +65,7 @@ function Answer({ seconds, onDone }: { seconds: number; onDone: (completion: Com
   if (busy) return <Loading>The tutor is listening to your answer…</Loading>;
   return (
     <div className="mt-6 space-y-4">
-      <p className="text-muted">Try to speak for about {clock(seconds)} minutes.</p>
+      <p className="text-muted">Try to speak for about {seconds} seconds.</p>
       {error && <Problem>{error}</Problem>}
       <RecordButton label="Record my answer" onRecording={aloud} />
       <details open={text !== "" || undefined}>

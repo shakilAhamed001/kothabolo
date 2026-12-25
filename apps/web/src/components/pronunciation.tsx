@@ -126,7 +126,9 @@ function Result({ result: { words, heard, understood_percent } }: { result: Pron
             {result === "missing"
               ? "I did not hear this word."
               : result === "different"
-                ? `I heard “${instead}”.`
+                ? instead
+                  ? `I heard “${instead}”.`
+                  : "I heard something else here."
                 : "I was not sure about this word. Say it slowly and clearly."}
           </li>
         ))}

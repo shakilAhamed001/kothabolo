@@ -3,8 +3,8 @@ import { inMinutes, plans } from "@/lib/practice";
 /** What each plan includes every day. */
 export function PlanTable() {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-md text-left">
+    <div>
+      <table className="w-full text-left">
         <caption className="mb-2 text-left text-xl font-bold">What you can use each day</caption>
         <thead>
           <tr className="border-b border-line">

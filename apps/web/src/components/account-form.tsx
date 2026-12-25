@@ -73,7 +73,7 @@ const kinds = {
       const result = await auth.signUp({
         email,
         password: newPassword,
-        options: { data: { display_name: name }, emailRedirectTo: `${window.location.origin}/welcome` },
+        options: { data: { name }, emailRedirectTo: `${window.location.origin}/welcome` },
       });
       check(result);
       return result.data.session

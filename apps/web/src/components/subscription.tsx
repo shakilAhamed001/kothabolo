@@ -5,6 +5,7 @@ import { api } from "@/lib/session";
 import { useLoad } from "@/lib/use-load";
 import { longDate } from "./history";
 import { PlanTable } from "./plan-table";
+import { Meter } from "./ui/meter";
 import { Card, Title } from "./ui/section";
 import { Notice } from "./ui/notice";
 import { Loaded } from "./ui/state";
@@ -39,12 +40,7 @@ export function SubscriptionPage() {
                         {amount(kind, used)} of {amount(kind, limit)}
                       </span>
                     </p>
-                    <progress
-                      aria-label={usageNames[kind]}
-                      max={limit}
-                      value={used}
-                      className="h-2.5 w-full accent-primary"
-                    />
+                    <Meter label={usageNames[kind]} max={limit} value={used} />
                   </li>
                 ))}
               </ul>

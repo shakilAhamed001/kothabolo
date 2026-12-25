@@ -44,14 +44,16 @@ def compare(target: str, heard: list[tuple[str, float | None]]) -> list[HeardWor
                     HeardWord(word=word, result="unclear" if unclear else "understood", heard=None)
                 )
         elif tag in ("replace", "delete"):
-            instead = " ".join(word for word, _ in said[b_start:b_end])
-            for word in wanted[a_start:a_end]:
+            instead = [word for word, _ in said[b_start:b_end]]
+            for index, word in enumerate(wanted[a_start:a_end]):
+                if len(instead) == a_end - a_start:
+                    match = instead[index]
+                elif a_end - a_start == 1 and len(instead) <= 3:
+                    match = " ".join(instead) or None
+                else:
+                    match = None  # Too different to say which word became which.
                 result.append(
-                    HeardWord(
-                        word=word,
-                        result="different" if instead else "missing",
-                        heard=instead or None,
-                    )
+                    HeardWord(word=word, result="different" if instead else "missing", heard=match)
                 )
     return result
 
