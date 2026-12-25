@@ -13,7 +13,7 @@ for (const app of [web, mobile]) {
   }
 }
 if (readFileSync(setupSqlFile, "utf8") !== setupSql()) fail('database/setup.sql is out of date. Run "npm run sync".');
-run("Start file: tests", process.execPath, ["--test", path.join(root, "scripts", "keys.test.mjs")], root);
+run("Start file: tests", process.execPath, ["--test", ...["keys", "gemini-key"].map((name) => path.join(root, "scripts", `${name}.test.mjs`))], root);
 run("Backend: code style", venvPython, ["-m", "ruff", "check", "."], backend);
 run("Backend: tests", venvPython, ["-m", "pytest", "-q"], backend);
 npm("Website: code style", ["run", "lint"], web);

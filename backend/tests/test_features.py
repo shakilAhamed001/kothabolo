@@ -550,6 +550,20 @@ def test_setup_page_tests_the_keys(api):
     fake_gemini.state["fail"] = (400, fake_gemini.BAD_KEY)
     gemini = api.get("setup").json()["items"][1]
     assert gemini["status"] == "problem"
+    assert "API_KEY_INVALID" in gemini["message"]
+
+
+def test_setup_page_shows_what_google_wants(api, person):
+    """Google can know a key and still refuse to answer, so the last refusal is shown too."""
+    verify = {"reason": "FREE_TIER_VERIFICATION_REQUIRED"}
+    fake_gemini.state["fail_models"] = {"gemini-3.5-flash-lite:": (403, verify)}
+    talk = person.talk()
+    assert person.say(talk, "Hello", 503)["error"]["code"] == "ai_key_rejected"
+    gemini = api.get("setup").json()["items"][1]
+    assert gemini["status"] == "problem" and verify["reason"] in gemini["message"]
+    fake_gemini.state["fail_models"] = {}
+    person.say(talk, "Hello")
+    assert api.get("setup").json()["items"][1]["status"] == "working"
 
 
 def test_setup_page_notices_a_wrong_key():

@@ -90,6 +90,13 @@ Type these in a terminal in the `kothabolo` folder.
 
 **Something does not work.** Open http://localhost:3000/setup. It tests the backend, Supabase and Gemini, and says what is wrong.
 
+**Google refuses the Gemini key.** Close KothaBolo with Ctrl+C and run `npm start` again. It tests the key, shows Google's reason, and asks for another key.
+
+1. On https://aistudio.google.com/apikey, use the copy button beside the key. Do not select the key by hand.
+2. In the black window, right-click once and press Enter. You will not see the key, so do not paste it again.
+3. If a fresh key is refused too, click **Create API key** again and choose a new project.
+4. If Google asks you to verify your phone number, do that in AI Studio first.
+
 **"KothaBolo has used all of its free AI for today."** Google's free limit is used up. The message says when it works again. See [docs/ACCOUNTS.md](docs/ACCOUNTS.md).
 
 **Live voice stops, but typing works.** Live voice has its own free limit. Wait a few minutes, or type.

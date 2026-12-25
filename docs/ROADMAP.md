@@ -1,6 +1,6 @@
 # Progress
 
-Version 1.1.0, 25 December 2026. All ten phases are written. This page says what was tested and what was not.
+Version 1.1.1, 25 December 2026. All ten phases are written. This page says what was tested and what was not.
 
 | Phase | State |
 | --- | --- |
@@ -14,6 +14,12 @@ Version 1.1.0, 25 December 2026. All ten phases are written. This page says what
 | 8. Progress | Finished |
 | 9. Subscriptions | Plans and daily limits work. Payments are not built |
 | 10. Testing and launch | Tests, security review and guides are done. Going online needs the owner's accounts |
+
+## Changed in 1.1.1
+
+- `npm start` asks Google whether the Gemini key works, says why if it does not, and asks for another one.
+- A key that was pasted twice, in quotes, or together with its name is repaired.
+- The setup page shows Google's own reason. A real key that is not allowed to answer yet is no longer called a wrong key.
 
 ## Changed in 1.1.0
 

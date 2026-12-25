@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import readline from "node:readline";
 import { Writable } from "node:stream";
+import { checkGeminiKey, tidyKey } from "./gemini-key.mjs";
 import { backend, isWindows, openInBrowser, root } from "./lib.mjs";
 
 /** What each key must look like. The first two are public. The last two are secret. */
@@ -22,6 +23,7 @@ export const keys = {
   Log in with your Google account, click "Create API key", and copy the key.`,
     page: "https://aistudio.google.com/apikey",
     secret: true,
+    check: checkGeminiKey,
   },
 };
 
@@ -100,7 +102,7 @@ function ask(question, secret) {
     reader.question(question, (answer) => {
       reader.close();
       if (secret) console.log("");
-      resolve(answer.trim());
+      resolve(tidyKey(answer));
     });
     hidden = secret;
   });
@@ -134,9 +136,19 @@ export async function collectKeys(places = usualPlaces()) {
     console.log(`  ✓ Copied ${useful.join(", ")} from ${earlier}`);
   }
 
-  for (const name of missing()) {
-    const { looksRight, where, help, page, secret = false } = keys[name];
-    console.log(`\n  ${name} is missing.\n  You find it here: ${where}`);
+  // A key can also be there and still not work, for example because it was deleted.
+  const refused = [];
+  for (const [name, { check }] of Object.entries(keys)) {
+    const value = readKeys(text)[name];
+    const problem = value && check ? await check(value) : null;
+    if (!problem) continue;
+    console.log(`\n  ✗ Google refuses the ${name} in backend/.env.\n${problem}`);
+    refused.push(name);
+  }
+
+  for (const name of [...missing(), ...refused]) {
+    const { looksRight, where, help, page, check, secret = false } = keys[name];
+    console.log(`\n  ${name} ${refused.includes(name) ? "needs a new value" : "is missing"}.\n  You find it here: ${where}`);
     if (help) console.log(`  ${help}`);
     if (page && process.stdin.isTTY) openInBrowser(page);
     if (secret) console.log("  Copy it, right-click in this window to paste, and press Enter. You will not see it.");
@@ -144,6 +156,11 @@ export async function collectKeys(places = usualPlaces()) {
       const answer = await ask("  Paste it here (or press Enter to skip): ", secret);
       if (!answer) break;
       if (looksRight.test(answer)) {
+        const problem = check ? await check(answer) : null;
+        if (problem) {
+          console.log(`  ✗ Google refuses this key.\n${problem}\n`);
+          continue;
+        }
         text = writeKeys(text, { [name]: answer });
         writeFileSync(file, text);
         console.log("  ✓ Saved in backend/.env");

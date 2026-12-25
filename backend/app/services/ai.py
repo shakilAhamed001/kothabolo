@@ -49,13 +49,22 @@ class Refused(Exception):
             error = {}
         details = error.get("details", [])
         self.status = response.status_code
-        self.reasons = {detail.get("reason") for detail in details}
+        self.reasons = {detail["reason"] for detail in details if detail.get("reason")}
+        # Google's own words, for the owner of KothaBolo. Our key is taken out, just in case.
+        key = response.request.headers.get("x-goog-api-key", "")
+        said = error.get("message", "no reason given").replace(key, "…")
+        self.explanation = " ".join([said, *(f"({reason})" for reason in sorted(self.reasons))])
         self.until_tomorrow = "PerDay" in json.dumps(details)
-        super().__init__(f"{self.status} {error.get('status', '')}: {error.get('message', '')}")
+        super().__init__(f"{self.status} {self.explanation}")
 
     @property
     def bad_key(self) -> bool:
-        return self.status in (401, 403) or "API_KEY_INVALID" in self.reasons
+        return self.status == 401 or "API_KEY_INVALID" in self.reasons
+
+    @property
+    def not_allowed(self) -> bool:
+        """The key is real, but Google wants something first, such as a phone number."""
+        return self.status == 403
 
     @property
     def another_model_may_work(self) -> bool:
@@ -118,6 +127,8 @@ class Tutor:
         self._transcribe_models = _split(settings.gemini_transcribe_models)
         self._voice_model = settings.gemini_voice_model
         self._timezone = ZoneInfo(settings.limits_timezone)
+        # Why Google refused the last real request. It can accept a key and still refuse to answer.
+        self._refusal = ""
         self._address = settings.gemini_base_url.rstrip("/")
         self._http = httpx.AsyncClient(
             base_url=self._address,
@@ -134,6 +145,8 @@ class Tutor:
         response = await self._http.request(method, f"/v1beta/{path}", json=body)
         if response.is_error:
             raise Refused(response)
+        if method == "POST":
+            self._refusal = ""
         return response.json()
 
     def _explain(self, error: Exception) -> AppError:
@@ -141,7 +154,8 @@ class Tutor:
         logger.error("Gemini: %s: %s", type(error).__name__, error)
         if not isinstance(error, Refused):
             return UNAVAILABLE
-        if error.bad_key:
+        if error.bad_key or error.not_allowed:
+            self._refusal = error.explanation
             return AppError(503, "ai_key_rejected", "The tutor is not set up correctly yet.")
         if error.status == 429 and error.until_tomorrow:
             tomorrow = datetime.now(GOOGLE_DAY).date() + timedelta(days=1)
@@ -282,14 +296,18 @@ class Tutor:
                     await self._send("GET", f"models/{model}")
                 except Refused as error:
                     if error.bad_key:
-                        return "Google did not accept this key."
+                        return f"Google did not accept this key. It says: {error.explanation}"
+                    if error.not_allowed:
+                        return f"Google does not allow this yet. It says: {error.explanation}"
                     if error.status != 404:
-                        return f"Google Gemini answered with error {error.status}."
+                        return f"Google Gemini answered with error {error}"
                     missing += 1
                 except httpx.HTTPError as error:
                     return f"Google Gemini could not be reached ({type(error).__name__})."
             if missing == len(models):
                 return f"This key may not use the model {models[0]}."
+        if self._refusal:
+            return f"Google accepts the key, but refused the last request: {self._refusal}"
         return None
 
 
