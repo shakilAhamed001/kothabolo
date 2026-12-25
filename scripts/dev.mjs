@@ -1,0 +1,63 @@
+// "npm run dev" starts the backend and the website.
+// "npm run dev:mobile" starts the backend and the Android app.
+import { spawn } from "node:child_process";
+import net from "node:net";
+import { backend, fail, mobile, packageFile, requireVenv, venvPython, web } from "./lib.mjs";
+
+const target = process.argv[2];
+requireVenv();
+
+const app =
+  target === "mobile"
+    ? { name: "Android app", port: 8081, cwd: mobile, args: [packageFile(mobile, "expo", "bin", "cli"), "start"] }
+    : { name: "Website", port: 3000, cwd: web, args: [packageFile(web, "next", "dist", "bin", "next"), "dev", "--port", "3000"] };
+
+// A phone reaches the backend over Wi-Fi, so only mobile development opens it to the network.
+const host = target === "mobile" ? "0.0.0.0" : "127.0.0.1";
+
+function portIsFree(port) {
+  return new Promise((resolve) => {
+    const server = net.createServer();
+    server.once("error", () => resolve(false));
+    server.once("listening", () => server.close(() => resolve(true)));
+    server.listen(port, host);
+  });
+}
+
+for (const [name, port] of [["Backend", 8000], [app.name, app.port]]) {
+  if (!(await portIsFree(port))) {
+    fail(`${name} cannot start because port ${port} is in use. KothaBolo is probably running in another terminal. Press Ctrl+C there, then try again.`);
+  }
+}
+
+console.log("\nStarting KothaBolo. Press Ctrl+C to stop.");
+console.log("  Backend:  http://localhost:8000/docs");
+if (target !== "mobile") console.log("  Website:  http://localhost:3000");
+console.log("");
+
+const children = [];
+let stopping = false;
+
+function start(name, command, args, cwd) {
+  const child = spawn(command, args, { cwd, stdio: "inherit" });
+  children.push(child);
+  child.on("exit", (code) => {
+    if (!stopping) {
+      console.error(`\n${name} stopped${code ? " because of an error. Read the messages above" : ""}.`);
+      stop(code ?? 1);
+    }
+  });
+}
+
+function stop(code) {
+  if (stopping) return;
+  stopping = true;
+  process.exitCode = code;
+  for (const child of children) if (child.exitCode === null) child.kill();
+}
+
+process.on("SIGINT", () => stop(0));
+process.on("SIGTERM", () => stop(0));
+
+start("Backend", venvPython, ["-m", "uvicorn", "app.main:app", "--reload", "--reload-dir", "app", "--host", host, "--port", "8000"], backend);
+start(app.name, process.execPath, app.args, app.cwd);

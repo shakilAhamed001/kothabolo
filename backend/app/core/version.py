@@ -1,0 +1,2 @@
+SERVICE_NAME = "KothaBolo API"
+VERSION = "0.1.0"

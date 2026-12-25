@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+/* KothaBolo brand colours. Use them as classes, for example "bg-primary" or "text-muted". */
+@theme {
+  --color-primary: #2563eb;
+  --color-secondary: #7c3aed;
+  --color-page: #f8fafc;
+  --color-card: #ffffff;
+  --color-ink: #172554;
+  --color-muted: #64748b;
+  --color-line: #e2e8f0;
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --color-danger: #b91c1c;
+}
+
+@theme inline {
+  --font-sans: var(--font-anek-bangla);
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+}

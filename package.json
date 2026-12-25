@@ -1,0 +1,16 @@
+{
+  "name": "kothabolo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "KothaBolo: Speak English. Build Confidence.",
+  "type": "module",
+  "engines": { "node": "^22.13.0 || ^24.3.0 || >=26.0.0" },
+  "scripts": {
+    "doctor": "node scripts/doctor.mjs",
+    "setup": "node scripts/setup.mjs",
+    "dev": "node scripts/dev.mjs web",
+    "dev:mobile": "node scripts/dev.mjs mobile",
+    "check": "node scripts/check.mjs",
+    "api:types": "node scripts/api-types.mjs"
+  }
+}

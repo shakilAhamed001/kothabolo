@@ -1,0 +1,20 @@
+# Secrets: real .env files must never be committed. Only the .env.example files are.
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.next/
+.expo/
+dist/
+
+# Computer files
+.DS_Store
+Thumbs.db
+*.log
