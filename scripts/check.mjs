@@ -1,7 +1,17 @@
 // "npm run check": runs every automatic check. Run it before saving work to Git.
-import { backend, mobile, npm, requireVenv, run, venvPython, web } from "./lib.mjs";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { backend, fail, mobile, npm, requireVenv, root, run, sharedFiles, venvPython, web } from "./lib.mjs";
 
 requireVenv();
+for (const app of [web, mobile]) {
+  for (const file of sharedFiles) {
+    const original = readFileSync(path.join(root, "contracts", file), "utf8");
+    if (readFileSync(path.join(app, "src", "lib", file), "utf8") !== original) {
+      fail(`${file} is different in ${path.relative(root, app)}. Edit it in contracts/, then run "npm run sync".`);
+    }
+  }
+}
 run("Backend: code style", venvPython, ["-m", "ruff", "check", "."], backend);
 run("Backend: tests", venvPython, ["-m", "pytest", "-q"], backend);
 npm("Website: code style", ["run", "lint"], web);

@@ -1,6 +1,6 @@
 # Accounts, keys and costs
 
-You need no keys for Phase 1 or Phase 2. Prices were checked on 25 December 2026.
+Phases 1 and 2 use no keys. Prices were checked on 25 December 2026.
 
 | Account | Needed for | Cost |
 | --- | --- | --- |

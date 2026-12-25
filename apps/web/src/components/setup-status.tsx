@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { ApiError, getHealth, getSetup, type Health, type Setup } from "@/lib/api";
+import { Button } from "./ui/button";
 
 type State =
   | { step: "loading" }
@@ -70,11 +71,11 @@ export function SetupStatus() {
   return (
     <section
       aria-labelledby="setup-title"
-      className="rounded-3xl bg-card p-6 shadow-xl shadow-primary/10 sm:p-8"
+      className="rounded-3xl bg-card p-6 shadow-soft sm:p-8"
     >
-      <h2 id="setup-title" className="text-xl font-bold">
+      <h1 id="setup-title" className="text-xl font-bold">
         Setup status
-      </h2>
+      </h1>
       <ul aria-live="polite" aria-busy={loading} className="mt-2 divide-y divide-line">
         <Row name="Website" state="Running" tone="success" />
         {state.step === "loading" && <Row name="Backend" state="Checking…" tone="muted" />}
@@ -109,14 +110,9 @@ export function SetupStatus() {
           </>
         )}
       </ul>
-      <button
-        type="button"
-        onClick={checkAgain}
-        disabled={loading}
-        className="mt-4 min-h-12 w-full rounded-2xl bg-primary px-5 font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:opacity-60"
-      >
+      <Button onClick={checkAgain} disabled={loading} className="mt-4 w-full">
         Check again
-      </button>
+      </Button>
     </section>
   );
 }

@@ -2,24 +2,23 @@
 
 A phase starts when the one before it works, or when its limits are written down here.
 
-## Phase 1: Foundation (built, waiting for the test on your PC)
+## Phase 1: Foundation (finished)
 
-- [x] Project folders, settings files and Git repository
-- [x] Backend with a health check, one error format and automatic tests
-- [x] Website start page that shows the real setup status
-- [x] Android app start screen that connects to the backend
-- [x] One-command install, start and check
-- [x] Guides for setup, architecture and accounts
-- [ ] `npm run setup` and `npm run dev` work on your Windows PC
+- [x] Project folders, settings files, Git repository, backend, website and Android app
+- [x] The website and backend run and connect on the owner's Windows PC (25 December 2026)
 - [ ] The app opens in Expo Go on a real Android phone
 
-Tested so far on a Linux computer only. The Android code was compiled, and the same screen was checked in a browser. It has not run on an Android device yet.
+## Phase 2: Design (built, waiting for your review)
 
-## Phase 2: Design
+- [x] Design system: colours, font, buttons, forms and the tutor character
+- [x] Home, about, features, pricing, contact, privacy and terms pages
+- [x] Login, registration and password screens. They are locked until Phase 3
+- [x] Student home, practice, topics, tutor, progress and profile screens
+- [x] A working microphone test on the website
+- [x] Android navigation with the same five places, and matching screens
+- [ ] The owner has reviewed the design on a PC and an Android phone
 
-Design system, landing page and other public pages, login and registration screens, dashboard, topic selection, AI tutor screen, Android navigation.
-
-Buttons that need a later phase will be left out or clearly marked, so nothing pretends to work.
+Still open: the privacy and terms pages are drafts and need a proper review before launch. Prices are not decided. The contact page needs a support email in `apps/web/.env.local`. The Android screens were checked in a browser only.
 
 ## Phase 3: Database and login
 

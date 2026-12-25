@@ -1,0 +1,45 @@
+{
+  "levels": [
+    { "id": "beginner", "name": "Beginner", "cefr": "A1 to A2", "about": "Short, simple sentences" },
+    { "id": "intermediate", "name": "Intermediate", "cefr": "B1 to B2", "about": "Natural everyday English" },
+    { "id": "advanced", "name": "Advanced", "cefr": "C1 to C2", "about": "Debate and professional English" }
+  ],
+  "minutes": [5, 10, 15, 20],
+  "modes": [
+    { "id": "voice", "name": "Voice", "about": "Speak and listen" },
+    { "id": "text", "name": "Text", "about": "Type and read" }
+  ],
+  "categories": [
+    { "id": "daily", "name": "Daily life" },
+    { "id": "tech", "name": "Technology" },
+    { "id": "sports", "name": "Sports" },
+    { "id": "learning", "name": "Study and career" },
+    { "id": "world", "name": "The world" },
+    { "id": "fun", "name": "Fun and culture" }
+  ],
+  "topics": [
+    { "category": "daily", "title": "Food", "question": "Which dish could you eat every day?" },
+    { "category": "daily", "title": "Daily routine", "question": "What is the best hour of your day?" },
+    { "category": "daily", "title": "Health", "question": "What is one healthy habit you want to build?" },
+    { "category": "daily", "title": "Relationships", "question": "What makes someone a good friend?" },
+    { "category": "tech", "title": "Artificial Intelligence", "question": "How do you use AI in your own life?" },
+    { "category": "tech", "title": "Social media", "question": "Could you live without it for a month?" },
+    { "category": "tech", "title": "Future technology", "question": "Which invention are you still waiting for?" },
+    { "category": "tech", "title": "Space", "question": "Would you take a one-way trip to Mars?" },
+    { "category": "sports", "title": "Cricket", "question": "Which match will you never forget?" },
+    { "category": "sports", "title": "Football", "question": "Who is the best player you have ever seen?" },
+    { "category": "sports", "title": "Exercise", "question": "What gets you moving on a lazy day?" },
+    { "category": "learning", "title": "Career", "question": "What work would you do for free?" },
+    { "category": "learning", "title": "Education", "question": "What should every school teach?" },
+    { "category": "learning", "title": "Starting a business", "question": "What problem would your company solve?" },
+    { "category": "learning", "title": "Personal development", "question": "What did you learn about yourself this year?" },
+    { "category": "world", "title": "Travel", "question": "Where would you go tomorrow if you could?" },
+    { "category": "world", "title": "Environment", "question": "What has changed in nature where you live?" },
+    { "category": "world", "title": "History", "question": "Which moment in history would you visit?" },
+    { "category": "world", "title": "Science", "question": "Which question should science answer next?" },
+    { "category": "fun", "title": "Movies", "question": "Which film would you show a visitor first?" },
+    { "category": "fun", "title": "Music", "question": "Which song takes you back in time?" },
+    { "category": "fun", "title": "Books", "question": "Which story stayed with you?" },
+    { "category": "fun", "title": "Festivals", "question": "How does your family celebrate?" }
+  ]
+}

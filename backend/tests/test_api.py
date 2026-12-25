@@ -105,4 +105,4 @@ def test_swapped_supabase_keys_are_refused_without_printing_them(values):
 
 def test_contract_file_is_up_to_date():
     saved = CONTRACT_FILE.read_text(encoding="utf-8")
-    assert saved == current_contract(), 'Run "npm run api:types" from the main folder.'
+    assert saved == current_contract(), 'Run "npm run sync" from the main folder.'

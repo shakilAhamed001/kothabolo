@@ -2,7 +2,7 @@
 
 **Speak English. Build Confidence.** An AI English speaking tutor for the web and Android.
 
-Phase 1 (the foundation) is built. It contains a website, an Android app and a backend that talk to each other. There is no login or AI tutor yet: those arrive in later phases, listed in [docs/ROADMAP.md](docs/ROADMAP.md).
+Phases 1 and 2 (the foundation and the design) are built: a website, an Android app and a backend that talk to each other. There is no login or AI tutor yet. Those arrive in later phases, listed in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the parts fit together, and why
 - [docs/ROADMAP.md](docs/ROADMAP.md): what is finished and what comes next
@@ -49,7 +49,7 @@ This downloads the building blocks and creates your private settings files. It t
 npm run dev
 ```
 
-Open http://localhost:3000. You should see **Backend: Connected**. Supabase and OpenAI say **Keys missing**, which is correct for now.
+Open http://localhost:3000 for the website, and http://localhost:3000/setup for the setup status. That second page should say **Backend: Connected** and show which keys are still missing. It exists only on your PC, not on the live website.
 
 To stop, click the terminal and press **Ctrl+C**.
 
@@ -64,7 +64,7 @@ To stop, click the terminal and press **Ctrl+C**.
    ```
 
 4. If Windows Firewall asks, allow access on **private networks** only.
-5. Scan the QR code with Expo Go. The app should say **Connected**.
+5. Scan the QR code with Expo Go. Open the **Profile** tab. Backend should say **Connected**.
 
 While this command runs, devices on the same Wi-Fi can reach your backend. Use it at home, not on public Wi-Fi.
 
@@ -77,9 +77,18 @@ While this command runs, devices on the same Wi-Fi can reach your backend. Use i
 | `npm run dev` | Starts the backend and the website |
 | `npm run dev:mobile` | Starts the backend and the Android app |
 | `npm run check` | Runs every automatic test. Do this before saving to Git |
-| `npm run api:types` | Updates both apps after the backend's requests or responses change |
+| `npm run sync` | Updates both apps after the backend's requests or a file in `contracts/` changes |
 
 While KothaBolo is running, http://localhost:8000/docs lists every backend endpoint and lets you try each one.
+
+## Get a newer version
+
+1. Stop KothaBolo with Ctrl+C.
+2. Extract the new version into a **new** folder. Do not extract it over the old one, because leftover files can break the website.
+3. Copy `backend/.env` from the old folder to the same place in the new one. That file holds your keys.
+4. In the new folder, run `npm run setup`, then `npm run dev`.
+
+Keep the old folder until the new one works.
 
 ## Fix common problems
 
@@ -93,7 +102,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 
 **"port 8000 is in use."** KothaBolo is already running in another terminal. Press Ctrl+C there.
 
-**The website says "Not connected."** Look in the terminal for the first red error and paste it to your AI helper.
+**The setup page says "Not connected."** Look in the terminal for the first red error and paste it to your AI helper.
 
 **The phone says "Not connected."** Check that both devices use the same Wi-Fi and that Windows Firewall allows Python on private networks. Guest Wi-Fi often blocks devices from seeing each other.
 

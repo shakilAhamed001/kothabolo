@@ -1,4 +1,4 @@
-"""Writes contracts/openapi.json. Run it with "npm run api:types" from the main folder."""
+"""Writes contracts/openapi.json. Run it with "npm run sync" from the main folder."""
 
 import json
 

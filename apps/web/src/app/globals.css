@@ -1,9 +1,12 @@
 @import "tailwindcss";
 
-/* KothaBolo brand colours. Use them as classes, for example "bg-primary" or "text-muted". */
+/* KothaBolo design system. Use these as classes, for example "bg-primary" or "text-muted". */
 @theme {
   --color-primary: #2563eb;
+  --color-primary-dark: #1d4ed8;
+  --color-primary-soft: #eff4ff;
   --color-secondary: #7c3aed;
+  --color-secondary-soft: #f5f0ff;
   --color-page: #f8fafc;
   --color-card: #ffffff;
   --color-ink: #172554;
@@ -12,13 +15,66 @@
   --color-success: #15803d;
   --color-warning: #b45309;
   --color-danger: #b91c1c;
+
+  --shadow-soft: 0 12px 32px rgb(37 99 235 / 0.1);
 }
 
 @theme inline {
   --font-sans: var(--font-anek-bangla);
 }
 
-body {
-  background: var(--color-page);
-  color: var(--color-ink);
+@layer base {
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    line-height: 1.15;
+    font-weight: 700;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-secondary);
+    outline-offset: 2px;
+  }
+}
+
+/* The tutor's face. --level goes from 0 (silent) to 1 (loud) and moves its mouth. */
+.tutor-bar {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scaleY(calc(0.6 + var(--level, 0) * 0.9));
+}
+
+.tutor-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 5s infinite;
+}
+
+@keyframes blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutor-eye {
+    animation: none;
+  }
 }

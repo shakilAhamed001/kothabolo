@@ -28,7 +28,7 @@ kothabolo/
     app/core/           Settings and error handling
     app/schemas/        The exact shape of requests and responses
     tests/              Automatic tests
-  contracts/            Description of the API, written by the backend
+  contracts/            What both apps share: the API description, topics and levels
   database/             SQL files that build the database (from Phase 3)
   docs/                 These guides
   scripts/              The code behind the "npm run" commands
@@ -50,7 +50,11 @@ Checked on 25 December 2026. The lock files and `backend/requirements.txt` hold 
 
 **Each app installs its own packages.** The website and Expo need slightly different React versions. Separate `node_modules` folders stop them from clashing.
 
-**The backend describes the API once.** `npm run api:types` turns that description into TypeScript types for both apps. If the backend changes and an app does not, the checks fail instead of a student finding the problem.
+**The backend describes the API once.** `npm run sync` turns that description into TypeScript types for both apps. If the backend changes and an app does not, the checks fail instead of a student finding the problem.
+
+**Shared lists live in `contracts/`.** Topics, levels and the list of features that are open are written once and copied into both apps by `npm run sync`. `npm run check` fails if the copies differ.
+
+**Unfinished features say so.** `contracts/availability.ts` holds one switch for accounts and one for the tutor. While a switch is off, the screens explain that the feature is not open and its form stays locked.
 
 **Settings live beside the part that uses them.** Each part has its own `.env.example`, so a secret backend key has no reason to be near website code. The backend also refuses to start if the two Supabase keys are swapped.
 

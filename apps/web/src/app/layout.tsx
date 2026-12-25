@@ -9,7 +9,10 @@ const anekBangla = Anek_Bangla({
 });
 
 export const metadata: Metadata = {
-  title: "KothaBolo | Speak English. Build Confidence.",
+  title: {
+    default: "KothaBolo | Speak English. Build Confidence.",
+    template: "%s | KothaBolo",
+  },
   description: "An AI English speaking tutor you can talk to about anything.",
 };
 
