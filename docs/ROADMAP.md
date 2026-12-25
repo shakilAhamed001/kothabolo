@@ -1,53 +1,44 @@
-# Roadmap and progress
+# Progress
 
-A phase starts when the one before it works, or when its limits are written down here.
+Version 1.0.0, 25 December 2026. All ten phases are written. This page says what was tested and what was not.
 
-## Phase 1: Foundation (finished)
+| Phase | State |
+| --- | --- |
+| 1. Foundation | Finished. Runs on the owner's Windows PC |
+| 2. Design | Finished |
+| 3. Database and login | Finished. Tested with a local Supabase |
+| 4. AI tutor by text | Written. Tested with a stand-in for OpenAI |
+| 5. Live voice | Written, website only. Tested with a stand-in for OpenAI |
+| 6. Talk About Anything | Written. Tested with a stand-in for OpenAI |
+| 7. Learning modules | Written. Tested with a stand-in for OpenAI |
+| 8. Progress | Finished |
+| 9. Subscriptions | Plans and daily limits work. Payments are not built |
+| 10. Testing and launch | Tests, security review and guides are done. Going online needs the owner's accounts |
 
-- [x] Project folders, settings files, Git repository, backend, website and Android app
-- [x] The website and backend run and connect on the owner's Windows PC (25 December 2026)
-- [ ] The app opens in Expo Go on a real Android phone
+## Not tested
 
-## Phase 2: Design (built, waiting for your review)
+- [ ] The real OpenAI: the quality of the tutor's answers, the sound of the live voice, and the cost
+- [ ] The owner's own Supabase project
+- [ ] `START-KOTHABOLO.bat` on Windows. The program behind it was tested on Linux
+- [ ] The Android app on a real phone. Its screens were tested in a browser, and the Android bundle builds
+- [ ] The live website, the live backend and the Android build service
+- [ ] "Continue with Google"
 
-- [x] Design system: colours, font, buttons, forms and the tutor character
-- [x] Home, about, features, pricing, contact, privacy and terms pages
-- [x] Login, registration and password screens. They are locked until Phase 3
-- [x] Student home, practice, topics, tutor, progress and profile screens
-- [x] A working microphone test on the website
-- [x] Android navigation with the same five places, and matching screens
-- [ ] The owner has reviewed the design on a PC and an Android phone
+## Left to do
 
-Still open: the privacy and terms pages are drafts and need a proper review before launch. Prices are not decided. The contact page needs a support email in `apps/web/.env.local`. The Android screens were checked in a browser only.
+- [ ] Payments: see [ACCOUNTS.md](ACCOUNTS.md)
+- [ ] Live voice in the Android app. It needs a WebRTC package and its own build, because Expo Go cannot run it
+- [ ] A dark theme in the Android app
+- [ ] A review of the privacy and terms pages by someone who knows the law
+- [ ] A support email in `apps/web/.env.local`
+- [ ] Final prices
 
-## Phase 3: Database and login
+## Security review
 
-Supabase project, database tables, privacy rules (Row Level Security), registration, login, password reset, profiles.
+Checked on 25 December 2026:
 
-## Phase 4: AI tutor by text
-
-Tutor instructions, five personalities, three levels, conversation memory, protection against messages that try to override the tutor.
-
-## Phase 5: Live voice
-
-Microphone, spoken replies, live transcript, pause and mute, reconnection. Starts with a comparison of OpenAI's two voice services.
-
-## Phase 6: Talk About Anything
-
-Any topic, suggested topics, random topic, natural follow-up questions, corrections during the conversation.
-
-## Phase 7: Learning modules
-
-Grammar correction, vocabulary builder, pronunciation practice, daily challenges.
-
-## Phase 8: Progress
-
-Dashboard, conversation reports, history, charts based only on real activity.
-
-## Phase 9: Subscriptions
-
-Plans, usage limits checked by the backend, payment options for Bangladesh.
-
-## Phase 10: Testing and launch
-
-Security review, performance, website launch, Android release, final guides.
+- The secret keys exist only in `backend/.env`. They are not in the website's files, the Git history or the zip.
+- Students can read only their own rows in the database, and cannot change their plan or usage. Tests try to break this.
+- The backend checks every login itself, limits the number and size of requests, and hides technical details in errors.
+- Messages from students cannot change the tutor's rules on their own: they are sent separately from the instructions, and the instructions say to ignore such attempts. No AI is perfectly safe against this.
+- `npm audit` finds nothing in the website, and `pip-audit` finds nothing in the backend. In the Android app it reports 8 warnings (2 high) in packages that Expo and the icon library use. They have no safe update yet. They concern reading hostile drawings or file patterns, and the app only draws its own icons. Update when Expo does.

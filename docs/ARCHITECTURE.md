@@ -5,12 +5,12 @@ Website (Next.js) ─────┐                    ┌── Supabase: logi
                        ├── Backend (FastAPI)┤
 Android app (Expo) ────┘                    └── OpenAI: the AI tutor
         │                                            │
-        └──── live voice audio (Phase 5) ────────────┘
+        └──── live voice audio (website) ────────────┘
 ```
 
 The website and the Android app are the parts students see. The backend holds the secret keys, checks who is asking, applies the usage limits and saves the results. Both apps use the same backend, so a student sees the same progress in each.
 
-Today the two apps talk to the backend. The Supabase, OpenAI and live voice connections are planned.
+The apps talk to Supabase directly only to log in. Everything else goes through the backend.
 
 ## Folders
 
@@ -26,10 +26,11 @@ kothabolo/
   backend/
     app/api/            Endpoints: the addresses the apps call
     app/core/           Settings and error handling
+    app/services/       The tutor, conversations, limits and the database
     app/schemas/        The exact shape of requests and responses
     tests/              Automatic tests
-  contracts/            What both apps share: the API description, topics and levels
-  database/             SQL files that build the database (from Phase 3)
+  contracts/            What both apps share: the API description, lists, plans and shared code
+  database/             SQL files that build the database 
   docs/                 These guides
   scripts/              The code behind the "npm run" commands
 ```
@@ -52,9 +53,7 @@ Checked on 25 December 2026. The lock files and `backend/requirements.txt` hold 
 
 **The backend describes the API once.** `npm run sync` turns that description into TypeScript types for both apps. If the backend changes and an app does not, the checks fail instead of a student finding the problem.
 
-**Shared lists live in `contracts/`.** Topics, levels and the list of features that are open are written once and copied into both apps by `npm run sync`. `npm run check` fails if the copies differ.
-
-**Unfinished features say so.** `contracts/availability.ts` holds one switch for accounts and one for the tutor. While a switch is off, the screens explain that the feature is not open and its form stays locked.
+**Shared lists live in `contracts/`.** Topics, levels, plans and the code both apps need are written once and copied into both apps by `npm run sync`. `npm run check` fails if the copies differ.
 
 **Settings live beside the part that uses them.** Each part has its own `.env.example`, so a secret backend key has no reason to be near website code. The backend also refuses to start if the two Supabase keys are swapped.
 
@@ -62,16 +61,16 @@ Checked on 25 December 2026. The lock files and `backend/requirements.txt` hold 
 
 **New Supabase keys only.** Supabase plans to retire the older `anon` and `service_role` keys in early 2027, so KothaBolo uses the publishable and secret keys. ([Supabase documentation](https://supabase.com/docs/guides/getting-started/api-keys))
 
-## Plan for live voice (Phase 5)
+**Limits are counted in the database.** One database function checks the limit and counts the use in a single step, so two requests at the same moment cannot both slip through.
 
-The student's device will send audio straight to OpenAI over WebRTC, the technology behind browser video calls, because a detour through our server would add delay. The backend will start each session with the permanent key, after checking the student's login and remaining minutes. The device never receives that key.
+## How live voice works
 
-OpenAI now offers two suitable services, and we will test both before choosing. ([OpenAI voice guide](https://developers.openai.com/api/docs/guides/voice-webrtc))
+1. The browser asks the backend for a call and sends its connection offer.
+2. The backend checks the login and the remaining minutes, then starts the call at OpenAI with the secret key. The browser never sees that key.
+3. The sound goes straight between the browser and OpenAI over WebRTC, the technology behind browser video calls. A detour through our server would add delay.
+4. The backend ends the call when the time is up, even if the browser tries to stay.
+5. The browser sends the transcript to the backend, which saves it and writes the report at the end.
 
-| | GPT-Live | Realtime API |
-| --- | --- | --- |
-| Example model in the documentation | `gpt-live-1.2` | `gpt-realtime-2.1` |
-| Price | $0.05 per active minute | $32 in and $64 out per million audio tokens |
-| How a session starts | Backend passes the connection offer to OpenAI | Same, or a short-lived key for the device |
+KothaBolo uses `gpt-realtime-2.1-mini` for this. The models can be changed in `backend/.env`. ([OpenAI guide](https://developers.openai.com/api/docs/guides/realtime-webrtc))
 
-Expo Go cannot run WebRTC, so from Phase 5 the Android app will need its own test build. Expo can create one in the cloud.
+The Android app uses push to talk: it sends a recording, the backend turns it into text and answers, and the phone reads the answer aloud with its own voice. OpenAI switches off its separate text-to-speech models on 6 January 2027, so KothaBolo does not use them. Expo Go cannot run WebRTC, so live calls would need a separate build.
