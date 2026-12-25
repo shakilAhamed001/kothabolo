@@ -16,7 +16,7 @@ export default function Register() {
         Already have an account? <Link href="/login">Log in</Link>
       </p>
       <p className="text-muted">
-        By creating an account you accept the <Link href="/terms">terms</Link> and the{" "}
+        You must be 18 or older. By creating an account you accept the <Link href="/terms">terms</Link> and the{" "}
         <Link href="/privacy">privacy policy</Link>.
       </p>
     </AccountPage>

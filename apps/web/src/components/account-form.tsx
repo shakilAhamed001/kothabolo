@@ -127,10 +127,19 @@ export function AccountForm({ kind }: { kind: keyof typeof kinds }) {
         {ask.map((id) => (
           <Field key={id} name={id} required {...fields[id as keyof typeof fields]} />
         ))}
+        {kind === "register" && (
+          <label className="flex items-center gap-3">
+            <input type="checkbox" name="adult" required className="size-6 shrink-0 accent-primary" />
+            I am 18 or older
+          </label>
+        )}
         {error && <Problem>{error}</Problem>}
         <Button type="submit" className="w-full">
           {busy ? "One moment…" : action}
         </Button>
+        {googleIsOn && kind !== "forgot" && (
+          <p className="text-muted">If you continue with Google, you confirm that you are 18 or older.</p>
+        )}
         {googleIsOn && kind !== "forgot" && (
           <Button
             look="soft"

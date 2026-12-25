@@ -29,19 +29,19 @@ async def attempt(
     usage: UsageLimits,
 ) -> PronunciationResult:
     async with usage.spend(student.id, "checks"):
-        # The target is not given to OpenAI, because a hint would make every attempt look good.
-        heard = await tutor.transcribe(*recording, languages=["en"])
-        if not heard.text:
+        # The target is not given to Gemini, because a hint would make every attempt look good.
+        heard = await tutor.transcribe(*recording, languages=["en-US"])
+        if not heard:
             raise AppError(
                 422, "nothing_heard", "I could not hear any words. Please try once more."
             )
-    words = compare(target, heard.words)
+    words = compare(target, heard)
     rows = await server.insert(
         "pronunciation_attempts",
         {
             "user_id": student.id,
             "target": target,
-            "heard": heard.text[:2000],
+            "heard": heard[:2000],
             "words": [word.model_dump() for word in words],
             "understood_percent": understood_percent(words),
         },

@@ -1,26 +1,17 @@
 // "npm start", or a double-click on START-KOTHABOLO.bat: gets everything ready, starts KothaBolo
 // and opens the browser. The first time takes a few minutes. After that it takes seconds.
-import { spawn, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { collectKeys, readKeys } from "./keys.mjs";
 import {
-  backend, fail, findPython, isWindows, nodeIsSupported, npm, root, venvPython, versionOf, web,
+  backend, fail, findPython, isWindows, nodeIsSupported, npm, openInBrowser, root, venvPython, versionOf, web,
 } from "./lib.mjs";
 import { startKothaBolo } from "./servers.mjs";
 
 const setupSql = path.join(root, "database", "setup.sql");
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-function openInBrowser(address) {
-  const [command, ...args] = isWindows
-    ? ["cmd", "/c", "start", "", address]
-    : [process.platform === "darwin" ? "open" : "xdg-open", address];
-  spawn(command, args, { stdio: "ignore", detached: true })
-    .on("error", () => console.log(`  Open this address in your browser: ${address}`))
-    .unref();
-}
 
 /** Copies the database file. Reading it as UTF-8 keeps the Bangla words intact. */
 function copySetupSql() {

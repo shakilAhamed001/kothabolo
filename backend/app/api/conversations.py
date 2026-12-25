@@ -8,7 +8,6 @@ from app.api.uploads import Recording
 from app.core.auth import CurrentStudent
 from app.schemas.learning import (
     CallAnswer,
-    CallOffer,
     ClientId,
     Conversation,
     ConversationDetail,
@@ -79,10 +78,8 @@ async def send_speech(
 
 
 @router.post("/{id}/call", summary="Connect a live voice call")
-async def start_call(
-    id: UUID, offer: CallOffer, student: CurrentStudent, service: Service
-) -> CallAnswer:
-    return await service.start_call(student, str(id), offer.sdp)
+async def start_call(id: UUID, student: CurrentStudent, service: Service) -> CallAnswer:
+    return await service.start_call(student, str(id))
 
 
 @router.post("/{id}/call/end", status_code=204, summary="Leave a live call, for example to pause")

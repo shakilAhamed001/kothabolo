@@ -158,7 +158,8 @@ function Talk({ detail }: { detail: ConversationDetail }) {
       <Button look="danger" label="End and see my report" onPress={end} />
       <Body style={styles.small}>
         The tutor is an AI and can make mistakes. You hear your phone’s own voice. Your recording goes to
-        OpenAI to be written down. KothaBolo keeps the text, not the sound.
+        Google to be written down. KothaBolo keeps the text, not the sound. Google may use what you say to
+        improve its products, so keep private details out.
       </Body>
     </Screen>
   );

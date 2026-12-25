@@ -18,7 +18,6 @@ import { useAction, useLoad } from '@/lib/use-load';
 
 const looks: Record<string, TextStyle> = {
   understood: { color: colors.success },
-  unclear: { color: colors.warning, textDecorationLine: 'underline' },
   different: { color: colors.danger, textDecorationLine: 'underline' },
   missing: { color: colors.danger, textDecorationLine: 'line-through' },
 };
@@ -95,11 +94,9 @@ function Result({ result: { words, heard, understood_percent } }: { result: Pron
             {word}:{' '}
             {result === 'missing'
               ? 'I did not hear this word.'
-              : result === 'different'
-                ? instead
-                  ? `I heard “${instead}”.`
-                  : 'I heard something else here.'
-                : 'I was not sure about this word. Say it slowly and clearly.'}
+              : instead
+                ? `I heard “${instead}”.`
+                : 'I heard something else here.'}
           </Body>
         ))}
       <Body>I heard: “{heard}”</Body>

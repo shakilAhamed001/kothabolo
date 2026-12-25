@@ -42,9 +42,9 @@ async def _check_supabase(database: Supabase) -> tuple[str, str]:
     return "working", "Tested just now."
 
 
-async def _check_openai(tutor: Tutor) -> tuple[str, str]:
+async def _check_gemini(tutor: Tutor) -> tuple[str, str]:
     problem = await tutor.test_key()
-    return ("problem", problem) if problem else ("working", "OpenAI accepts the key.")
+    return ("problem", problem) if problem else ("working", "Google accepts the key.")
 
 
 @router.get(
@@ -75,10 +75,10 @@ async def read_setup(settings: AppSettings, database: Database, tutor: AiTutor) 
                 lambda: _check_supabase(database),
             ),
             await item(
-                "openai",
-                "OpenAI (the AI tutor)",
-                {"OPENAI_API_KEY": settings.openai_api_key},
-                lambda: _check_openai(tutor),
+                "gemini",
+                "Google Gemini (the AI tutor)",
+                {"GEMINI_API_KEY": settings.gemini_api_key},
+                lambda: _check_gemini(tutor),
             ),
         ]
     )

@@ -213,7 +213,10 @@ function Messages({ talk, aloud, speaking, onAloud, onLive }: MessagesProps) {
           Talk live
         </Button>
       </div>
-      <p className="text-base text-ink/75">The tutor is an AI. It can make mistakes.</p>
+      <p className="text-base text-ink/75">
+        The tutor is an AI and can make mistakes. Google may use what you say to improve its products, so
+        keep private details out.
+      </p>
     </div>
   );
 }

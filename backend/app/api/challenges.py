@@ -9,7 +9,7 @@ from app.core.errors import AppError, not_found
 from app.schemas.ai import ChallengeFeedback
 from app.schemas.common import Sentence
 from app.schemas.learning import Challenge, Completion, Feedback, TodaysChallenge
-from app.services.ai import Tutor
+from app.services.ai import Tutor, message
 from app.services.database import Connection, Row
 from app.services.learning import add_progress, preferences, save_corrections, student_day
 from app.services.prompts import challenge_instructions
@@ -56,11 +56,10 @@ async def _complete(
         raise AppError(422, "say_more", f"Say a little more. Use at least {FEWEST_WORDS} words.")
     draft = await tutor.ask(
         ChallengeFeedback,
-        student.id,
         challenge_instructions(
             settings["level"], settings["explanation_language"], challenge.instructions
         ),
-        [{"role": "user", "content": answer}],
+        [message("student", answer)],
     )
     corrections = await save_corrections(server, student.id, draft.corrections[:3])
     feedback = Feedback(**draft.model_dump(exclude={"corrections"}), corrections=corrections)
@@ -104,10 +103,8 @@ async def answer_aloud(
     usage: UsageLimits,
 ) -> Completion:
     async with usage.spend(student.id, "checks"):
-        heard = await tutor.transcribe(*recording, languages=["en", "bn"])
-        return await _complete(
-            student, server, tutor, heard.text[:4000], await preferences(student)
-        )
+        heard = await tutor.transcribe(*recording, languages=["en-US", "bn-BD"])
+        return await _complete(student, server, tutor, heard[:4000], await preferences(student))
 
 
 @router.get("/history", summary="The latest 30 finished challenges")

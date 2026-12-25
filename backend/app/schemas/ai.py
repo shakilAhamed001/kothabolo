@@ -1,4 +1,4 @@
-"""The exact shape of what the AI must answer. OpenAI fills these in (structured outputs)."""
+"""The exact shape of what the AI must answer. Gemini fills these in (structured outputs)."""
 
 from pydantic import BaseModel, Field
 

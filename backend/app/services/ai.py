@@ -1,14 +1,20 @@
-"""Everything KothaBolo asks from OpenAI. No other file talks to OpenAI."""
+"""Everything KothaBolo asks from Google Gemini. No other file of the backend talks to it.
 
-import hashlib
+The addresses and field names come from https://ai.google.dev/api. Every model in the settings
+has a free tier, so a key without a billing account is enough.
+"""
+
+import base64
 import json
-import math
+import re
+import uuid
 from dataclasses import dataclass
-from typing import TypeVar
+from datetime import UTC, datetime, time, timedelta
+from typing import Any, TypeVar
+from zoneinfo import ZoneInfo
 
-import openai
-from openai import AsyncOpenAI
-from pydantic import BaseModel
+import httpx2 as httpx
+from pydantic import BaseModel, ValidationError
 
 from app.core.config import Settings
 from app.core.errors import AppError, logger
@@ -18,194 +24,285 @@ Answer = TypeVar("Answer", bound=BaseModel)
 UNAVAILABLE = AppError(
     502, "ai_unavailable", "The tutor could not answer just now. Please try again."
 )
+# Google's free allowance starts again at midnight in this place.
+GOOGLE_DAY = ZoneInfo("America/Los_Angeles")
+# Our own names for the voices, and the Gemini voice behind each one.
+VOICES = {
+    "marin": "Aoede",
+    "cedar": "Charon",
+    "coral": "Leda",
+    "sage": "Kore",
+    "ash": "Orus",
+    "verse": "Puck",
+}
+# Google starts to shorten its memory of a call here, which saves the free allowance.
+LONGEST_MEMORY_TOKENS = 24_000
 
 
-def _translate(error: Exception) -> AppError:
-    """Turns an OpenAI problem into a message for the student, and logs the reason for you."""
-    logger.error("OpenAI: %s: %s", type(error).__name__, getattr(error, "message", ""))
-    if isinstance(error, openai.AuthenticationError | openai.PermissionDeniedError):
-        return AppError(503, "ai_key_rejected", "The tutor is not set up correctly yet.")
-    if getattr(error, "code", None) == "insufficient_quota":
-        return AppError(503, "ai_no_credit", "The tutor is not available right now.")
-    if isinstance(error, openai.RateLimitError):
-        return AppError(503, "ai_busy", "The tutor is very busy. Please try again in a moment.")
-    return UNAVAILABLE
+class Refused(Exception):
+    """Gemini answered with an error."""
 
+    def __init__(self, response: httpx.Response):
+        try:
+            error = response.json()["error"]
+        except (ValueError, KeyError, TypeError):
+            error = {}
+        details = error.get("details", [])
+        self.status = response.status_code
+        self.reasons = {detail.get("reason") for detail in details}
+        self.until_tomorrow = "PerDay" in json.dumps(details)
+        super().__init__(f"{self.status} {error.get('status', '')}: {error.get('message', '')}")
 
-@dataclass(frozen=True)
-class Heard:
-    text: str
-    # Each word with how sure the speech recognition was, from 0 to 1, or None if unknown.
-    words: list[tuple[str, float | None]]
+    @property
+    def bad_key(self) -> bool:
+        return self.status in (401, 403) or "API_KEY_INVALID" in self.reasons
+
+    @property
+    def another_model_may_work(self) -> bool:
+        """Each model has its own free allowance, and one can be busy or retired."""
+        return self.status in (404, 429) or self.status >= 500
 
 
 @dataclass(frozen=True)
 class Call:
     id: str
-    answer: str
+    # Where the browser connects, with a pass that only fits this one call.
+    address: str
+    model: str
 
 
-def _words_with_confidence(text: str, tokens: list[tuple[str, float]]) -> list:
-    """Joins pieces like "comf" + "ortable" into words. A word is as sure as its weakest piece."""
-    if "".join(token for token, _ in tokens).strip() != text.strip():
-        return [(word, None) for word in text.split()]
-    words: list[tuple[str, float | None]] = []
-    current, sure = "", 1.0
-    for token, probability in tokens:
-        if token[:1].isspace() and current:
-            words.append((current, sure))
-            current, sure = "", 1.0
-        current += token.strip()
-        sure = min(sure, probability)
-    if current:
-        words.append((current, sure))
-    return words
+def _split(models: str) -> list[str]:
+    return [name.strip() for name in models.split(",") if name.strip()]
+
+
+def _simple_schema(answer: type[BaseModel]) -> dict:
+    """Describes the answer with only the words of JSON Schema that Gemini lists as supported."""
+    full = answer.model_json_schema()
+    keep = ("type", "description", "enum", "required")
+
+    def simplify(node: dict) -> dict:
+        if "$ref" in node:
+            target = full["$defs"][node["$ref"].rsplit("/", 1)[-1]]
+            return simplify({**target, **{k: v for k, v in node.items() if k != "$ref"}})
+        if "anyOf" in node:  # Something that may be left empty.
+            [real] = [option for option in node["anyOf"] if option.get("type") != "null"]
+            described = {"description": node["description"]} if "description" in node else {}
+            result = simplify({**real, **described})
+            return {**result, "type": [result["type"], "null"]}
+        result = {key: node[key] for key in keep if key in node}
+        if "properties" in node:
+            result["properties"] = {k: simplify(v) for k, v in node["properties"].items()}
+        if "items" in node:
+            result["items"] = simplify(node["items"])
+        return result
+
+    return simplify(full)
+
+
+def _said(response: dict) -> str:
+    """The text of an answer, without the model's own thoughts."""
+    candidates = response.get("candidates") or [{}]
+    parts = candidates[0].get("content", {}).get("parts", [])
+    return "".join(
+        part.get("text") or part.get("audioTranscription", {}).get("text", "")
+        for part in parts
+        if not part.get("thought")
+    ).strip()
 
 
 class Tutor:
     def __init__(self, settings: Settings):
-        key = settings.openai_api_key
+        key = settings.gemini_api_key
         self.ready = key is not None
-        self._settings = settings
-        self._client = AsyncOpenAI(
-            api_key=key.get_secret_value() if key else "missing",
-            base_url=settings.openai_base_url,
+        self._text_models = _split(settings.gemini_text_models)
+        self._transcribe_models = _split(settings.gemini_transcribe_models)
+        self._voice_model = settings.gemini_voice_model
+        self._timezone = ZoneInfo(settings.limits_timezone)
+        self._address = settings.gemini_base_url.rstrip("/")
+        self._http = httpx.AsyncClient(
+            base_url=self._address,
+            headers={"x-goog-api-key": key.get_secret_value() if key else "missing"},
             timeout=45,
-            max_retries=1,
         )
 
-    def _require_key(self) -> None:
+    async def close(self) -> None:
+        await self._http.aclose()
+
+    async def _send(self, method: str, path: str, body: dict | None = None) -> dict:
         if not self.ready:
             raise AppError(503, "ai_not_set_up", "The tutor is not connected yet.")
+        response = await self._http.request(method, f"/v1beta/{path}", json=body)
+        if response.is_error:
+            raise Refused(response)
+        return response.json()
 
-    @staticmethod
-    def _safety_id(user_id: str) -> str:
-        """Lets OpenAI spot abuse by one account without telling it who the student is."""
-        return hashlib.sha256(f"kothabolo:{user_id}".encode()).hexdigest()
-
-    async def ask(
-        self, answer: type[Answer], user_id: str, instructions: str, messages: list[dict]
-    ) -> Answer:
-        self._require_key()
-        try:
-            response = await self._client.responses.parse(
-                model=self._settings.openai_text_model,
-                instructions=instructions,
-                input=messages,
-                text_format=answer,
-                reasoning={"effort": "low"},
-                max_output_tokens=6000,
-                safety_identifier=self._safety_id(user_id),
-                # OpenAI should not keep the student's conversations.
-                store=False,
+    def _explain(self, error: Exception) -> AppError:
+        """Turns a problem with Gemini into a message for the student, and logs the reason."""
+        logger.error("Gemini: %s: %s", type(error).__name__, error)
+        if not isinstance(error, Refused):
+            return UNAVAILABLE
+        if error.bad_key:
+            return AppError(503, "ai_key_rejected", "The tutor is not set up correctly yet.")
+        if error.status == 429 and error.until_tomorrow:
+            tomorrow = datetime.now(GOOGLE_DAY).date() + timedelta(days=1)
+            again = datetime.combine(tomorrow, time(), GOOGLE_DAY).astimezone(self._timezone)
+            return AppError(
+                503,
+                "ai_used_up",
+                "KothaBolo has used all of its free AI for today. "
+                f"It works again at {again:%H:%M} ({self._timezone.key} time).",
             )
-        except (openai.OpenAIError, ValueError) as error:
-            raise _translate(error) from error
-        if response.output_parsed is None:
-            logger.warning("OpenAI gave no usable answer (status %s)", response.status)
-            raise UNAVAILABLE
-        return response.output_parsed
-
-    async def transcribe(
-        self, audio: bytes, filename: str, content_type: str, languages: list[str]
-    ) -> Heard:
-        self._require_key()
-        try:
-            result = await self._client.audio.transcriptions.create(
-                file=(filename, audio, content_type),
-                model=self._settings.openai_transcribe_model,
-                languages=languages,
-                response_format="json",
-                include=["logprobs"],
+        if error.status == 429:
+            return AppError(
+                503, "ai_busy", "The tutor is very busy. Wait a minute, then try again."
             )
-        except openai.BadRequestError as error:
-            logger.warning("OpenAI could not read a recording: %s", error.message)
-            raise AppError(
-                422, "bad_recording", "This recording could not be read. Please record it again."
-            ) from error
-        except openai.OpenAIError as error:
-            raise _translate(error) from error
-        text = result.text.strip()
-        tokens = [
-            (part.token, math.exp(part.logprob))
-            for part in result.logprobs or []
-            if part.token is not None and part.logprob is not None
-        ]
-        return Heard(text=text, words=_words_with_confidence(text, tokens))
+        return UNAVAILABLE
 
-    async def start_call(
-        self, user_id: str, offer: str, instructions: str, voice: str, speed: float, patient: bool
-    ) -> Call:
-        """Connects the student's browser to a live voice. The browser never sees our key."""
-        self._require_key()
-        session = {
-            "type": "realtime",
-            "model": self._settings.openai_voice_model,
-            "instructions": instructions,
-            "output_modalities": ["audio"],
-            "audio": {
-                "input": {
-                    "noise_reduction": {"type": "near_field"},
-                    "transcription": {
-                        "model": self._settings.openai_transcribe_model,
-                        "languages": ["en", "bn"],
-                    },
-                    # Beginners pause to think, so wait longer before answering them.
-                    "turn_detection": {
-                        "type": "semantic_vad",
-                        "eagerness": "low" if patient else "auto",
-                        "create_response": True,
-                        "interrupt_response": True,
-                    },
+    async def _generate(self, models: list[str], body: dict) -> dict:
+        """Asks the first model, and the next ones only when that one cannot answer."""
+        problems: list[Exception] = []
+        for model in models:
+            try:
+                return await self._send("POST", f"models/{model}:generateContent", body)
+            except (Refused, httpx.HTTPError) as error:
+                if isinstance(error, Refused) and not error.another_model_may_work:
+                    raise
+                logger.warning("Gemini model %s could not answer: %s", model, error)
+                problems.append(error)
+        # "Busy for a minute" is better news than "used up", so tell the student that one.
+        problems.sort(key=lambda error: isinstance(error, Refused) and error.until_tomorrow)
+        limits = [e for e in problems if isinstance(e, Refused) and e.status == 429]
+        raise (limits or problems)[0]
+
+    async def ask(self, answer: type[Answer], instructions: str, messages: list[dict]) -> Answer:
+        body = {
+            "systemInstruction": {"parts": [{"text": instructions}]},
+            "contents": messages,
+            "generationConfig": {
+                "thinkingConfig": {"thinkingLevel": "LOW"},
+                "maxOutputTokens": 6000,
+                "responseFormat": {
+                    "text": {"mimeType": "APPLICATION_JSON", "schema": _simple_schema(answer)}
                 },
-                "output": {"voice": voice, "speed": speed},
             },
         }
         try:
-            response = await self._client.realtime.calls.create(
-                sdp=offer,
-                session=session,
-                extra_headers={"OpenAI-Safety-Identifier": self._safety_id(user_id)},
-            )
-        except openai.OpenAIError as error:
-            raise _translate(error) from error
-        call_id = response.response.headers.get("location", "").rstrip("/").rsplit("/", 1)[-1]
-        if not call_id:
-            logger.error("OpenAI returned a call without an id, so it could not be ended on time.")
-            raise UNAVAILABLE
-        return Call(id=call_id, answer=response.text)
-
-    async def end_call(self, call_id: str) -> None:
+            response = await self._generate(self._text_models, body)
+        except (Refused, httpx.HTTPError) as error:
+            raise self._explain(error) from error
         try:
-            await self._client.realtime.calls.hangup(call_id)
-        except openai.NotFoundError:
-            pass  # It has already ended.
-        except openai.OpenAIError as error:
-            logger.warning("Could not end call: %s", type(error).__name__)
+            return answer.model_validate_json(_said(response))
+        except ValidationError as error:
+            reason = (response.get("candidates") or [{}])[0].get("finishReason")
+            blocked = response.get("promptFeedback", {}).get("blockReason")
+            logger.warning("Gemini gave no usable answer (%s)", blocked or reason)
+            if blocked or reason in ("SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII"):
+                raise AppError(
+                    422, "ai_declined", "The tutor cannot talk about this. Try something else."
+                ) from error
+            raise UNAVAILABLE from error
+
+    async def transcribe(self, audio: bytes, content_type: str, languages: list[str]) -> str:
+        """Writes down a recording, mistakes included."""
+        sound = {"mimeType": content_type, "data": base64.b64encode(audio).decode()}
+        body = {
+            "contents": [{"role": "user", "parts": [{"inlineData": sound}]}],
+            "generationConfig": {
+                "audioTranscriptionConfig": {"languageCodes": languages, "mode": "VERBATIM"}
+            },
+        }
+        try:
+            return _said(await self._generate(self._transcribe_models, body))
+        except Refused as error:
+            if error.status == 400 and not error.bad_key:
+                logger.warning("Gemini could not read a recording: %s", error)
+                raise AppError(
+                    422,
+                    "bad_recording",
+                    "This recording could not be read. Please record it again.",
+                ) from error
+            raise self._explain(error) from error
+        except httpx.HTTPError as error:
+            raise self._explain(error) from error
+
+    async def start_call(self, instructions: str, voice: str, patient: bool, seconds: int) -> Call:
+        """Makes a pass for one live call. The browser never sees our key.
+
+        The rules of the call are inside the pass, so a browser cannot change them. Google stops
+        accepting the pass when the time is over.
+        """
+        now = datetime.now(UTC)
+        body = {
+            "uses": 1,
+            "newSessionExpireTime": (now + timedelta(seconds=60)).isoformat(),
+            "expireTime": (now + timedelta(seconds=seconds + 15)).isoformat(),
+            "bidiGenerateContentSetup": {
+                "model": f"models/{self._voice_model}",
+                "systemInstruction": {"parts": [{"text": instructions}]},
+                "generationConfig": {
+                    "responseModalities": ["AUDIO"],
+                    "speechConfig": {
+                        "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": VOICES[voice]}}
+                    },
+                },
+                "inputAudioTranscription": {"languageCodes": ["en-US", "bn-BD"]},
+                "outputAudioTranscription": {},
+                "realtimeInputConfig": {
+                    "automaticActivityDetection": {
+                        # Beginners pause to think, so wait longer before answering them.
+                        "silenceDurationMs": 1500 if patient else 800,
+                        "endOfSpeechSensitivity": "END_SENSITIVITY_LOW",
+                    }
+                },
+                "contextWindowCompression": {
+                    "triggerTokens": str(LONGEST_MEMORY_TOKENS),
+                    "slidingWindow": {},
+                },
+            },
+        }
+        try:
+            token = (await self._send("POST", "auth_tokens", body))["name"]
+        except (Refused, httpx.HTTPError, KeyError) as error:
+            raise self._explain(error) from error
+        service = "google.ai.generativelanguage.v1beta.GenerativeService"
+        socket = re.sub("^http", "ws", self._address)
+        query = httpx.QueryParams(access_token=token)
+        return Call(
+            id=uuid.uuid4().hex,
+            model=body["bidiGenerateContentSetup"]["model"],
+            address=f"{socket}/ws/{service}.BidiGenerateContentConstrained?{query}",
+        )
 
     async def test_key(self) -> str | None:
-        """Checks the key without spending money. Returns the problem, or None."""
-        try:
-            for model in (
-                self._settings.openai_text_model,
-                self._settings.openai_voice_model,
-                self._settings.openai_transcribe_model,
-            ):
-                await self._client.models.retrieve(model)
-        except openai.AuthenticationError:
-            return "OpenAI did not accept this key."
-        except (openai.NotFoundError, openai.PermissionDeniedError):
-            return f"This key may not use the model {model}."
-        except openai.OpenAIError as error:
-            return f"OpenAI could not be reached ({type(error).__name__})."
+        """Checks the key without using the free allowance. Returns the problem, or None."""
+        for models in (self._text_models, self._transcribe_models, [self._voice_model]):
+            missing = 0
+            for model in models:
+                try:
+                    await self._send("GET", f"models/{model}")
+                except Refused as error:
+                    if error.bad_key:
+                        return "Google did not accept this key."
+                    if error.status != 404:
+                        return f"Google Gemini answered with error {error.status}."
+                    missing += 1
+                except httpx.HTTPError as error:
+                    return f"Google Gemini could not be reached ({type(error).__name__})."
+            if missing == len(models):
+                return f"This key may not use the model {models[0]}."
         return None
 
 
+def message(role: str, text: str) -> dict[str, Any]:
+    return {"role": "user" if role == "student" else "model", "parts": [{"text": text}]}
+
+
+JOINED = message("student", "(The student has just joined. Greet them.)")
+
+
 def as_messages(rows: list[dict]) -> list[dict]:
-    return [
-        {"role": "user" if row["role"] == "student" else "assistant", "content": row["content"]}
-        for row in rows
-    ]
+    # Gemini expects a conversation to begin with the person, but our tutor speaks first.
+    return [JOINED, *(message(row["role"], row["content"]) for row in rows)]
 
 
 def as_transcript(rows: list[dict]) -> str:

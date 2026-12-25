@@ -1,5 +1,5 @@
 // Helpers shared by the scripts in this folder. They use only what Node.js already includes.
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -98,4 +98,13 @@ export function setupSql() {
     ...parts,
     "commit;\n",
   ].join("\n");
+}
+
+export function openInBrowser(address) {
+  const [command, ...args] = isWindows
+    ? ["cmd", "/c", "start", "", address]
+    : [process.platform === "darwin" ? "open" : "xdg-open", address];
+  spawn(command, args, { stdio: "ignore", detached: true })
+    .on("error", () => console.log(`  Open this address in your browser: ${address}`))
+    .unref();
 }

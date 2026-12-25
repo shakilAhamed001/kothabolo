@@ -1,5 +1,6 @@
 import { ApiError, messageOf, type Client, type SpokenLine } from "./client";
-import { microphoneProblems, problemOf, watchLevel } from "./use-microphone";
+import { LiveAudio } from "./live-audio";
+import { microphoneProblems, problemOf } from "./use-microphone";
 
 export type CallState =
   | { step: "ready" }
@@ -17,29 +18,46 @@ type Events = {
   onSecondsLeft: (seconds: number) => void;
 };
 
-type SaidLine = { role: "student" | "tutor"; text: string; position: number; saved: boolean };
+type SaidLine = { id: string; role: "student" | "tutor"; text: string; position: number };
+/** What the student said, and the tutor's answer to it. */
+type Turn = { student: SaidLine; tutor: SaidLine };
+
+/** The parts of Gemini's messages that KothaBolo uses. https://ai.google.dev/api/live */
+type ServerMessage = {
+  setupComplete?: object;
+  serverContent?: {
+    modelTurn?: { parts?: { inlineData?: { data: string } }[] };
+    inputTranscription?: { text?: string };
+    outputTranscription?: { text?: string };
+    interrupted?: boolean;
+    turnComplete?: boolean;
+  };
+};
 
 const MOST_RECONNECTS = 3;
+/** About five seconds of sound that could not be sent. The connection is as good as gone then. */
+const MOST_WAITING_BYTES = 220_000;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
- * One live voice conversation. The sound travels directly between this browser and OpenAI
- * (WebRTC). Our backend starts the call, so the OpenAI key never reaches the browser.
- * Event names: https://developers.openai.com/api/docs/guides/realtime-webrtc
+ * One live voice conversation. The sound travels directly between this browser and Google's
+ * Gemini Live. Our backend makes a pass that works for one call, so the key never gets here.
  */
 export class LiveCall {
   private state: CallState = { step: "ready" };
-  private peer: RTCPeerConnection | null = null;
-  private channel: RTCDataChannel | null = null;
+  private socket: WebSocket | null = null;
+  private audio: LiveAudio | null = null;
   private microphone: MediaStream | null = null;
-  private speaker = new Audio();
+  /** Did we ask the backend for a call that it still counts? */
+  private counting = false;
   private cleanups: (() => void)[] = [];
   private attempt = 0;
   private reconnects = 0;
   private muted = false;
   private tutorSpeaking = false;
   private position = 0;
-  private lines = new Map<string, SaidLine>();
+  private turn: Turn | null = null;
+  private interrupted = false;
   private unsaved: SpokenLine[] = [];
   private saving: Promise<void> = Promise.resolve();
 
@@ -82,51 +100,39 @@ export class LiveCall {
     }
 
     try {
-      const peer = new RTCPeerConnection();
-      this.peer = peer;
       const [track] = this.microphone.getAudioTracks();
       track.enabled = !this.muted;
-      peer.addTrack(track, this.microphone);
-      this.cleanups.push(watchLevel(this.microphone, this.events.onStudentLevel));
       track.addEventListener("ended", () => {
         if (stillWanted()) void this.fail("microphone_missing", microphoneProblems.missing!);
       });
-      peer.addEventListener("track", ({ streams, track: tutor }) => {
-        const stream = streams[0] ?? new MediaStream([tutor]);
-        this.speaker.srcObject = stream;
-        void this.speaker.play().catch(() => {});
-        this.cleanups.push(watchLevel(stream, this.events.onTutorLevel));
-      });
-      peer.addEventListener("connectionstatechange", () => {
-        if (stillWanted()) void this.watchConnection(peer);
-      });
-
-      const channel = peer.createDataChannel("oai-events");
-      this.channel = channel;
-      channel.addEventListener("message", ({ data }) => {
-        if (stillWanted()) this.receive(JSON.parse(data));
-      });
-      const opened = new Promise<void>((resolve, reject) => {
-        channel.addEventListener("open", () => resolve());
-        setTimeout(() => reject(new ApiError("no_connection", "")), 20_000);
-      });
-      opened.catch(() => {}); // It is awaited below. This avoids a warning if we stop earlier.
-
-      await peer.setLocalDescription(await peer.createOffer());
-      const answer = await this.api.startCall(this.id, peer.localDescription!.sdp);
+      this.counting = true;
+      const call = await this.api.startCall(this.id);
       if (!stillWanted()) {
         await this.api.leaveCall(this.id);
         return;
       }
-      await peer.setRemoteDescription({ type: "answer", sdp: answer.sdp });
-      this.position = Math.max(this.position, answer.next_position);
-      this.countDown(answer.seconds);
-      await opened;
-      if (!stillWanted()) return;
+      this.position = Math.max(this.position, call.next_position);
+      this.countDown(call.seconds);
+
       this.tutorSpeaking = false;
+      const audio = new LiveAudio({
+        onSound: (data) => {
+          if (stillWanted()) this.sendSound(data);
+        },
+        onSpeaking: (speaking) => {
+          this.tutorSpeaking = speaking;
+          if (stillWanted() && this.state.step === "live") this.showLive();
+        },
+        onStudentLevel: this.events.onStudentLevel,
+        onTutorLevel: this.events.onTutorLevel,
+      });
+      this.audio = audio;
+      await this.open(call.address, call.model, stillWanted);
+      if (!stillWanted()) return;
       this.showLive();
+      await audio.listen(this.microphone);
       // The tutor speaks first.
-      channel.send(JSON.stringify({ type: "response.create" }));
+      this.send({ realtimeInput: { text: "(The student is ready.)" } });
     } catch (error) {
       if (!stillWanted()) return;
       const lost = error instanceof ApiError && ["offline", "too_slow", "no_connection"].includes(error.code);
@@ -145,11 +151,51 @@ export class LiveCall {
     }
   }
 
-  private async watchConnection(peer: RTCPeerConnection) {
-    if (peer.connectionState === "connected") this.reconnects = 0;
-    if (peer.connectionState === "disconnected") await wait(4000); // Often comes back by itself.
-    if (peer !== this.peer || !["disconnected", "failed"].includes(peer.connectionState)) return;
-    await this.reconnect();
+  /** Opens the connection to Gemini, and is done when Gemini is ready to listen. */
+  private open(address: string, model: string, stillWanted: () => boolean) {
+    return new Promise<void>((resolve, reject) => {
+      const socket = new WebSocket(address);
+      socket.binaryType = "arraybuffer";
+      this.socket = socket;
+      let ready = false;
+      const tooLong = setTimeout(() => reject(new ApiError("no_connection", "")), 20_000);
+      this.cleanups.push(() => clearTimeout(tooLong));
+
+      // The rules of the call are inside the pass. Gemini only wants to see a first message.
+      socket.addEventListener("open", () => this.send({ setup: { model } }));
+      socket.addEventListener("message", ({ data }) => {
+        if (!stillWanted()) return;
+        const message: ServerMessage = JSON.parse(typeof data === "string" ? data : new TextDecoder().decode(data));
+        if (message.setupComplete) {
+          ready = true;
+          clearTimeout(tooLong);
+          resolve();
+        }
+        if (message.serverContent) this.receive(message.serverContent);
+      });
+      socket.addEventListener("close", ({ code, reason }) => {
+        if (!stillWanted()) return;
+        console.warn("The live tutor hung up:", code, reason);
+        if (/quota|exhausted/i.test(reason)) {
+          const message = "The free live voice is used up for now. You can type or use push to talk instead.";
+          if (ready) void this.fail("voice_used_up", message);
+          else reject(new ApiError("voice_used_up", message));
+        } else if (ready) {
+          void this.reconnect();
+        } else {
+          reject(new ApiError("no_connection", ""));
+        }
+      });
+    });
+  }
+
+  private send(message: object) {
+    if (this.socket?.readyState === WebSocket.OPEN) this.socket.send(JSON.stringify(message));
+  }
+
+  private sendSound(data: string) {
+    if (this.socket && this.socket.bufferedAmount > MOST_WAITING_BYTES) return void this.reconnect();
+    this.send({ realtimeInput: { audio: { mimeType: "audio/pcm;rate=16000", data } } });
   }
 
   private async reconnect() {
@@ -178,70 +224,51 @@ export class LiveCall {
 
   // What was said -------------------------------------------------------------------------
 
-  /** OpenAI announces each line in the right order. Its words arrive later, in any order. */
-  private line(id: string, role: "student" | "tutor") {
-    let line = this.lines.get(id);
-    if (!line) {
-      line = { role, text: "", position: this.position++, saved: false };
-      this.lines.set(id, line);
+  private newTurn(): Turn {
+    const line = (role: SaidLine["role"]) => ({ id: crypto.randomUUID(), role, text: "", position: this.position++ });
+    // The student's place comes first, because Gemini can send the two texts in any order.
+    return { student: line("student"), tutor: line("tutor") };
+  }
+
+  private write(role: SaidLine["role"], words: string | undefined) {
+    if (!words) return;
+    this.turn ??= this.newTurn();
+    const line = this.turn[role];
+    line.text += words;
+    if (line.text.trim()) this.events.onLine({ ...line });
+  }
+
+  private finishTurn() {
+    if (!this.turn) return;
+    for (const { id, role, text, position } of [this.turn.student, this.turn.tutor]) {
+      const content = text.trim().slice(0, 8000);
+      if (content) this.unsaved.push({ client_id: id, role, content, position });
     }
-    return line;
+    this.turn = null;
+    void this.save();
   }
 
-  private keep(id: string, line: SaidLine) {
-    if (line.saved) return;
-    line.saved = true;
-    const content = line.text.trim().slice(0, 8000);
-    this.unsaved.push({ client_id: id, role: line.role, content, position: line.position });
-  }
-
-  private write(id: string, role: "student" | "tutor", text: string, finished: boolean) {
-    const line = this.line(id, role);
-    line.text = text;
-    if (!text.trim()) return;
-    this.events.onLine({ id, role, text, position: line.position });
-    if (finished) {
-      this.keep(id, line);
-      void this.save();
+  private receive(content: NonNullable<ServerMessage["serverContent"]>) {
+    const sounds = content.modelTurn?.parts?.flatMap((part) => part.inlineData?.data ?? []) ?? [];
+    // After "interrupted" comes a "turnComplete" for the same, already finished turn.
+    if (sounds.length || content.outputTranscription?.text) {
+      this.interrupted = false;
+      this.reconnects = 0; // The tutor really answers, so the connection works.
     }
-  }
+    // The student talks again while the end of the last answer is still playing.
+    if (!this.turn && content.inputTranscription?.text) this.audio?.silence();
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the shape depends on the event
-  private receive(event: any) {
-    switch (event.type) {
-      case "conversation.item.added":
-        if (event.item?.type === "message" && event.item.role !== "system") {
-          this.line(event.item.id, event.item.role === "user" ? "student" : "tutor");
-        }
-        break;
-      case "conversation.item.input_audio_transcription.delta": {
-        const line = this.line(event.item_id, "student");
-        this.write(event.item_id, "student", line.text + (event.delta ?? ""), false);
-        break;
-      }
-      case "conversation.item.input_audio_transcription.completed":
-        this.write(event.item_id, "student", event.transcript, true);
-        break;
-      case "response.output_audio_transcript.delta": {
-        const line = this.line(event.item_id, "tutor");
-        this.write(event.item_id, "tutor", line.text + event.delta, false);
-        break;
-      }
-      case "response.output_audio_transcript.done":
-        this.write(event.item_id, "tutor", event.transcript, true);
-        break;
-      case "output_audio_buffer.started":
-        this.tutorSpeaking = true;
-        this.showLive();
-        break;
-      case "output_audio_buffer.stopped":
-      case "output_audio_buffer.cleared":
-        this.tutorSpeaking = false;
-        this.showLive();
-        break;
-      case "error":
-        console.warn("The live tutor reported a problem:", event.error?.code ?? event.error?.type);
-        break;
+    this.write("student", content.inputTranscription?.text);
+    this.write("tutor", content.outputTranscription?.text);
+    sounds.forEach((sound) => this.audio?.play(sound));
+    if (content.interrupted) {
+      this.audio?.silence();
+      this.finishTurn();
+      this.interrupted = true;
+    }
+    if (content.turnComplete) {
+      if (!this.interrupted) this.finishTurn();
+      this.interrupted = false;
     }
   }
 
@@ -281,20 +308,17 @@ export class LiveCall {
   /** Ends the call, turns off the microphone, and keeps everything that was said. */
   async hangUp() {
     this.attempt += 1;
-    const connected = this.peer !== null;
+    const counting = this.counting;
+    this.counting = false;
     this.cleanups.forEach((clean) => clean());
     this.cleanups = [];
-    this.channel?.close();
-    this.peer?.close();
+    this.socket?.close();
+    this.audio?.close();
     this.microphone?.getTracks().forEach((track) => track.stop());
-    this.speaker.srcObject = null;
-    this.peer = this.channel = this.microphone = null;
-    // An interrupted line has words but never got its "done" event.
-    for (const [id, line] of this.lines) {
-      if (line.role === "tutor" && line.text.trim()) this.keep(id, line);
-    }
-    this.lines.clear();
-    if (!connected) return;
+    this.socket = this.audio = this.microphone = null;
+    this.interrupted = false;
+    this.finishTurn(); // Someone may have been in the middle of a sentence.
+    if (!counting) return;
     await this.save();
     await this.api.leaveCall(this.id).catch(() => {});
   }

@@ -612,17 +612,17 @@ export interface components {
         };
         /** CallAnswer */
         CallAnswer: {
-            /** Sdp */
-            sdp: string;
+            /** Model */
+            model: string;
+            /**
+             * Address
+             * @description Where the browser connects. It works once, for this call
+             */
+            address: string;
             /** Seconds */
             seconds: number;
             /** Next Position */
             next_position: number;
-        };
-        /** CallOffer */
-        CallOffer: {
-            /** Sdp */
-            sdp: string;
         };
         /** Challenge */
         Challenge: {
@@ -872,7 +872,7 @@ export interface components {
             word: string;
             /**
              * Result
-             * @description understood, unclear, different or missing
+             * @description understood, different or missing
              */
             result: string;
             /** Heard */
@@ -1218,7 +1218,7 @@ export interface components {
              * Id
              * @enum {string}
              */
-            id: "supabase" | "openai";
+            id: "supabase" | "gemini";
             /** Name */
             name: string;
             /**
@@ -1987,11 +1987,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CallOffer"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {

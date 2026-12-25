@@ -52,6 +52,7 @@ def create_app(settings: Settings) -> FastAPI:
             await talks.resume_timers()
         yield
         await talks.close()
+        await tutor.close()
         await supabase.http.aclose()
 
     # The interactive API pages are useful on your PC but are switched off on the live server.

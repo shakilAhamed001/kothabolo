@@ -15,7 +15,6 @@ import { Loading, Problem } from "./ui/state";
 
 const looks: Record<string, string> = {
   understood: "text-success",
-  unclear: "text-warning underline decoration-dotted underline-offset-4",
   different: "text-danger underline underline-offset-4",
   missing: "text-danger line-through",
 };
@@ -125,11 +124,9 @@ function Result({ result: { words, heard, understood_percent } }: { result: Pron
             <strong>{word}</strong>:{" "}
             {result === "missing"
               ? "I did not hear this word."
-              : result === "different"
-                ? instead
-                  ? `I heard “${instead}”.`
-                  : "I heard something else here."
-                : "I was not sure about this word. Say it slowly and clearly."}
+              : instead
+                ? `I heard “${instead}”.`
+                : "I heard something else here."}
           </li>
         ))}
       </ul>

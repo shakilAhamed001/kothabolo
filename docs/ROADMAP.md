@@ -1,23 +1,27 @@
 # Progress
 
-Version 1.0.1, 25 December 2026. All ten phases are written. This page says what was tested and what was not.
+Version 1.1.0, 25 December 2026. All ten phases are written. This page says what was tested and what was not.
 
 | Phase | State |
 | --- | --- |
 | 1. Foundation | Finished. Runs on the owner's Windows PC |
 | 2. Design | Finished |
 | 3. Database and login | Finished. Tested with a local Supabase |
-| 4. AI tutor by text | Written. Tested with a stand-in for OpenAI |
-| 5. Live voice | Written, website only. Tested with a stand-in for OpenAI |
-| 6. Talk About Anything | Written. Tested with a stand-in for OpenAI |
-| 7. Learning modules | Written. Tested with a stand-in for OpenAI |
+| 4. AI tutor by text | Written. Tested with a stand-in for Gemini |
+| 5. Live voice | Written, website only. Tested with a stand-in for Gemini |
+| 6. Talk About Anything | Written. Tested with a stand-in for Gemini |
+| 7. Learning modules | Written. Tested with a stand-in for Gemini |
 | 8. Progress | Finished |
 | 9. Subscriptions | Plans and daily limits work. Payments are not built |
 | 10. Testing and launch | Tests, security review and guides are done. Going online needs the owner's accounts |
 
+## Changed in 1.1.0
+
+The tutor runs on Google Gemini's free version instead of OpenAI, which needs prepaid credit. The last version for OpenAI is 1.0.1, in the Git history.
+
 ## Not tested
 
-- [ ] The real OpenAI: the quality of the tutor's answers, the sound of the live voice, and the cost
+- [ ] The real Gemini: the quality of the tutor's answers, the sound of the live voice, and how long the free limits last. Google's real service did accept the form of every request, but without a real key it does not answer them
 - [ ] Every feature with the owner's own Supabase project. Registering and confirming an email worked
 - [ ] `START-KOTHABOLO.bat` on Windows. Smart App Control blocked it on the owner's PC. `npm start` works there
 - [ ] The Android app on a real phone. Its screens were tested in a browser, and the Android bundle builds
@@ -27,7 +31,7 @@ Version 1.0.1, 25 December 2026. All ten phases are written. This page says what
 ## Left to do
 
 - [ ] Payments: see [ACCOUNTS.md](ACCOUNTS.md)
-- [ ] Live voice in the Android app. It needs a WebRTC package and its own build, because Expo Go cannot run it
+- [ ] Live voice in the Android app. It needs a package that streams the microphone, and its own build
 - [ ] A dark theme in the Android app
 - [ ] A review of the privacy and terms pages by someone who knows the law
 - [ ] A support email in `apps/web/.env.local`

@@ -160,10 +160,19 @@ def text_instructions(lesson: Lesson) -> str:
     )
 
 
-def voice_instructions(lesson: Lesson, accent: str) -> str:
+def _pace(speed: float) -> str:
+    if speed < 0.8:
+        return "very slowly, with clear pauses between sentences"
+    if speed < 0.95:
+        return "slowly and clearly"
+    return "at a natural speed" if speed < 1.15 else "a little faster than usual"
+
+
+def voice_instructions(lesson: Lesson, accent: str, speed: float) -> str:
     return (
         tutor_instructions(lesson)
-        + f"\n\nThis is a live voice conversation. Speak with {ACCENTS[accent]}. Say a correction "
+        + f"\n\nThis is a live voice conversation. Speak with {ACCENTS[accent]}, "
+        f"{_pace(speed)}. Say a correction "
         "aloud in one short sentence, then carry on with the conversation. Never read out lists, "
         "symbols or phonetic spelling. If you could not hear clearly, ask the student to repeat."
         "\nBegin by greeting the student and asking one interesting question about the topic."

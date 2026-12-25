@@ -1,6 +1,6 @@
 # KothaBolo
 
-**Speak English. Build Confidence.** An AI English speaking tutor for the web and Android.
+**Speak English. Build Confidence.** An AI English speaking tutor for the web and Android. It runs on free services: Supabase and Google Gemini.
 
 Talk about any topic by live voice, push to talk or typing. The tutor answers, asks questions and corrects the mistakes that matter. There is also a grammar checker, a vocabulary builder, pronunciation practice, a daily challenge, and progress pages built only from what you really did.
 
@@ -24,7 +24,7 @@ You need [Node.js](https://nodejs.org) (LTS) and [Python](https://www.python.org
 
 The first start takes a few minutes. KothaBolo then does all of this by itself:
 
-- It copies your keys from an earlier KothaBolo folder. It asks only for a key it cannot find. A secret key stays invisible while you paste it. Press Enter after pasting.
+- It copies your keys from an earlier KothaBolo folder. It asks only for a key it cannot find. The first time, that is the free Gemini key: your browser opens the page where you make it. A secret key stays invisible while you paste it. Press Enter after pasting.
 - It installs KothaBolo.
 - It starts the backend and the website, and opens the browser.
 
@@ -88,9 +88,11 @@ Type these in a terminal in the `kothabolo` folder.
 
 ## Fix common problems
 
-**Something does not work.** Open http://localhost:3000/setup. It tests the backend, Supabase and OpenAI, and says what is wrong.
+**Something does not work.** Open http://localhost:3000/setup. It tests the backend, Supabase and Gemini, and says what is wrong.
 
-**OpenAI says there is no credit.** The API is paid for separately from ChatGPT. Add credit at https://platform.openai.com under **Billing**.
+**"KothaBolo has used all of its free AI for today."** Google's free limit is used up. The message says when it works again. See [docs/ACCOUNTS.md](docs/ACCOUNTS.md).
+
+**Live voice stops, but typing works.** Live voice has its own free limit. Wait a few minutes, or type.
 
 **I need to change a key.** Open `backend/.env` in Antigravity, replace the text after the `=`, save the file, and start KothaBolo again.
 

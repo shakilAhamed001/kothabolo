@@ -3,7 +3,7 @@
 ```
 Website (Next.js) ─────┐                    ┌── Supabase: login and database
                        ├── Backend (FastAPI)┤
-Android app (Expo) ────┘                    └── OpenAI: the AI tutor
+Android app (Expo) ────┘                    └── Google Gemini: the AI tutor
         │                                            │
         └──── live voice audio (website) ────────────┘
 ```
@@ -65,12 +65,15 @@ Checked on 25 December 2026. The lock files and `backend/requirements.txt` hold 
 
 ## How live voice works
 
-1. The browser asks the backend for a call and sends its connection offer.
-2. The backend checks the login and the remaining minutes, then starts the call at OpenAI with the secret key. The browser never sees that key.
-3. The sound goes straight between the browser and OpenAI over WebRTC, the technology behind browser video calls. A detour through our server would add delay.
-4. The backend ends the call when the time is up, even if the browser tries to stay.
-5. The browser sends the transcript to the backend, which saves it and writes the report at the end.
+1. The browser asks the backend for a call.
+2. The backend checks the login and the remaining minutes, then asks Google for a pass ([ephemeral token](https://ai.google.dev/gemini-api/docs/live-api/ephemeral-tokens)). The pass works for one call and stops working when the time is up. The tutor's instructions are inside it, so a browser cannot change them. The browser never sees our key.
+3. The browser connects to Gemini Live with the pass, over a WebSocket. It sends the microphone and plays the tutor's voice. A detour through our server would add delay.
+4. The browser sends the transcript to the backend, which saves it and writes the report at the end.
 
-KothaBolo uses `gpt-realtime-2.1-mini` for this. The models can be changed in `backend/.env`. ([OpenAI guide](https://developers.openai.com/api/docs/guides/realtime-webrtc))
+One limit: when a student leaves a call early, the unused minutes come back, but the pass works until its own end. Someone with technical skill could keep talking for those few minutes without KothaBolo counting them.
 
-The Android app uses push to talk: it sends a recording, the backend turns it into text and answers, and the phone reads the answer aloud with its own voice. OpenAI switches off its separate text-to-speech models on 6 January 2027, so KothaBolo does not use them. Expo Go cannot run WebRTC, so live calls would need a separate build.
+The Android app uses push to talk: it sends a recording, the backend turns it into text and answers, and the phone reads the answer aloud with its own voice. Expo Go cannot stream the microphone, so live calls would need a separate build.
+
+## Why Gemini
+
+OpenAI needs prepaid credit. Gemini has a free version for text, speech recognition and live voice, and works in Bangladesh. `backend/app/services/ai.py` is the only backend file that talks to it, and `apps/web/src/lib/live-call.ts` the only one in the website, so another service can replace it later. The rules for the free version are in [ACCOUNTS.md](ACCOUNTS.md).

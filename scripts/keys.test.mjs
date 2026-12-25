@@ -6,15 +6,15 @@ import { test } from "node:test";
 import { earlierSettings, readKeys, whatToCopy, writeKeys } from "./keys.mjs";
 
 test("reads only keys that are filled in and look right", () => {
-  const text = "SUPABASE_URL = https://a.supabase.co\r\nSUPABASE_SECRET_KEY=\r\nOPENAI_API_KEY=\"sk-abc\"\r\n";
-  assert.deepEqual(readKeys(text), { SUPABASE_URL: "https://a.supabase.co", OPENAI_API_KEY: "sk-abc" });
-  assert.deepEqual(readKeys("OPENAI_API_KEY=paste-here\n# OPENAI_API_KEY=sk-old"), {});
+  const text = "SUPABASE_URL = https://a.supabase.co\r\nSUPABASE_SECRET_KEY=\r\nGEMINI_API_KEY=\"AIza-only-for-this-test-0000\"\r\n";
+  assert.deepEqual(readKeys(text), { SUPABASE_URL: "https://a.supabase.co", GEMINI_API_KEY: "AIza-only-for-this-test-0000" });
+  assert.deepEqual(readKeys("GEMINI_API_KEY=paste-here\n# GEMINI_API_KEY=AIza-only-for-this-test-0001"), {});
 });
 
 test("fills in a key and keeps every other line", () => {
-  const text = "ENVIRONMENT=development\nOPENAI_API_KEY=\n# end\n";
-  assert.equal(writeKeys(text, { OPENAI_API_KEY: "sk-$&1" }), "ENVIRONMENT=development\nOPENAI_API_KEY=sk-$&1\n# end\n");
-  assert.equal(writeKeys("A=1", { OPENAI_API_KEY: "sk-1" }), "A=1\nOPENAI_API_KEY=sk-1\n");
+  const text = "ENVIRONMENT=development\nGEMINI_API_KEY=\n# end\n";
+  assert.equal(writeKeys(text, { GEMINI_API_KEY: "AIza$&1" }), "ENVIRONMENT=development\nGEMINI_API_KEY=AIza$&1\n# end\n");
+  assert.equal(writeKeys("A=1", { GEMINI_API_KEY: "AIza1" }), "A=1\nGEMINI_API_KEY=AIza1\n");
 });
 
 test("finds earlier folders, newest first, one or two folders deep", () => {
@@ -35,9 +35,9 @@ test("finds earlier folders, newest first, one or two folders deep", () => {
 
 test("takes the three Supabase keys together and never replaces a secret", () => {
   const start = { SUPABASE_URL: "new", SUPABASE_PUBLISHABLE_KEY: "new" };
-  const earlier = { SUPABASE_URL: "a", SUPABASE_PUBLISHABLE_KEY: "b", SUPABASE_SECRET_KEY: "c", OPENAI_API_KEY: "d" };
+  const earlier = { SUPABASE_URL: "a", SUPABASE_PUBLISHABLE_KEY: "b", SUPABASE_SECRET_KEY: "c", GEMINI_API_KEY: "d" };
   assert.deepEqual(whatToCopy(start, earlier), Object.keys(earlier));
-  assert.deepEqual(whatToCopy({ ...start, SUPABASE_SECRET_KEY: "mine" }, earlier), ["OPENAI_API_KEY"]);
+  assert.deepEqual(whatToCopy({ ...start, SUPABASE_SECRET_KEY: "mine" }, earlier), ["GEMINI_API_KEY"]);
   assert.deepEqual(whatToCopy(start, { SUPABASE_SECRET_KEY: "c" }), []);
   assert.deepEqual(whatToCopy(earlier, earlier), []);
 });

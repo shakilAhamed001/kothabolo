@@ -18,6 +18,12 @@ export default function Terms() {
         KothaBolo is for practising English. Please don’t use it to harm or harass others, break the law,
         or try to get into other people’s accounts.
       </p>
+      <h2>Who can use KothaBolo</h2>
+      <p>
+        You must be 18 or older. The tutor runs on the free version of Google Gemini, and Google’s rules do
+        not allow it for younger people, or for people in the European Economic Area, Switzerland or the
+        United Kingdom.
+      </p>
       <h2>The tutor is an AI</h2>
       <p>
         It can make mistakes, including in its corrections. Do not rely on it for medical, legal or

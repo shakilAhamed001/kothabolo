@@ -107,12 +107,9 @@ class Turn(BaseModel):
     new_word: Word | None
 
 
-class CallOffer(BaseModel):
-    sdp: str = Field(min_length=10, max_length=100_000)
-
-
 class CallAnswer(BaseModel):
-    sdp: str
+    model: str
+    address: str = Field(description="Where the browser connects. It works once, for this call")
     seconds: int
     next_position: int
 
@@ -164,7 +161,7 @@ class QuizQuestion(BaseModel):
 
 class HeardWord(BaseModel):
     word: str
-    result: Annotated[str, Field(description="understood, unclear, different or missing")]
+    result: Annotated[str, Field(description="understood, different or missing")]
     heard: str | None
 
 

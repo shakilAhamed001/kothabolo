@@ -6,6 +6,7 @@ from app.api.deps import AiTutor, Server, UsageLimits
 from app.core.auth import CurrentStudent
 from app.schemas.ai import GrammarCheck
 from app.schemas.learning import Correction, GrammarResult, GrammarText, Pattern
+from app.services.ai import message
 from app.services.learning import add_progress, preferences, save_corrections, student_day
 from app.services.prompts import grammar_instructions
 
@@ -20,9 +21,8 @@ async def check(
     async with usage.spend(student.id, "checks"):
         answer = await tutor.ask(
             GrammarCheck,
-            student.id,
             grammar_instructions(settings["level"], settings["explanation_language"]),
-            [{"role": "user", "content": text.text}],
+            [message("student", text.text)],
         )
     corrections = await save_corrections(server, student.id, answer.corrections[:10])
     await add_progress(

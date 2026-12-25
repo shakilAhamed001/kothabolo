@@ -31,22 +31,23 @@ export default function Privacy() {
       <ul>
         <li>KothaBolo uses your microphone only after you press a button and your device allows it.</li>
         <li>
-          In a live conversation the sound goes straight from your browser to OpenAI. With push to talk,
-          pronunciation and spoken challenges, it goes through our server to OpenAI.
+          In a live conversation the sound goes straight from your browser to Google. With push to talk,
+          pronunciation and spoken challenges, it goes through our server to Google.
         </li>
         <li>We do not store recordings. We store the written text of what was said.</li>
         <li>The microphone test on the Practice page stays on your device.</li>
       </ul>
-      <h2>What OpenAI receives</h2>
+      <h2>What Google receives</h2>
       <ul>
         <li>What you say or write, and earlier parts of the same conversation.</li>
         <li>Your level, tutor settings, topics, saved words and the kinds of mistakes you make often.</li>
-        <li>A random code instead of your name or email.</li>
+        <li>Not your name or email, unless you say them yourself.</li>
       </ul>
       <p>
-        OpenAI processes this to answer you. Its rules are in the{" "}
-        <a href="https://openai.com/policies/">OpenAI policies</a>. Please do not share passwords, bank
-        details or other secrets with the tutor.
+        Our tutor is Google Gemini. KothaBolo uses its free version. That means Google may use what you say
+        and write to improve its products, and people who work for Google may read or hear parts of it. Do
+        not tell the tutor anything private, such as addresses, passwords, bank details or health problems.
+        Google explains this in the <a href="https://ai.google.dev/gemini-api/terms">Gemini API terms</a>.
       </p>
       <h2>Your choices</h2>
       <p>

@@ -21,13 +21,13 @@ The tests in `backend/tests/test_features.py` need a Supabase project that holds
    .venv\Scripts\python -m pytest
    ```
 
-They use a stand-in for OpenAI, so they cost nothing.
+They use a stand-in for Gemini, so they use nothing up.
 
 ## Try it yourself
 
 The stand-in gives fixed answers. Only a test with your own keys shows how good the real tutor is.
 
-1. http://localhost:3000/setup says **Working** for Supabase and OpenAI.
+1. http://localhost:3000/setup says **Working** for Supabase and Google Gemini.
 2. Register and answer the three questions.
 3. **Practice > Talk about anything:** type a topic, choose typing, and write "I go to market yesterday". The tutor should correct it.
 4. Start a live voice call. Interrupt the tutor, pause, continue, mute, and end the call. The report should match what you said.
@@ -37,7 +37,7 @@ The stand-in gives fixed answers. Only a test with your own keys shows how good 
 8. Log out, use **Forgot password**, and set a new password.
 9. Do the same on an Android phone, with push to talk instead of live voice.
 
-Look at the usage page of the OpenAI dashboard before and after, to learn what a call costs.
+Look at https://aistudio.google.com/rate-limit before and after, to learn how much of the free limit you used.
 
 ## Example requests
 
@@ -45,7 +45,7 @@ http://localhost:8000/docs lists every endpoint while KothaBolo runs. Most need 
 
 ```
 GET /api/v1/health
-→ {"status": "ok", "service": "KothaBolo API", "version": "1.0.1"}
+→ {"status": "ok", "service": "KothaBolo API", "version": "1.1.0"}
 ```
 
 Every error has the same shape:

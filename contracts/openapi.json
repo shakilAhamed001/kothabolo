@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "KothaBolo API",
-    "version": "1.0.1"
+    "version": "1.1.0"
   },
   "paths": {
     "/api/v1/health": {
@@ -817,16 +817,6 @@
             }
           }
         ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CallOffer"
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -1952,9 +1942,14 @@
       },
       "CallAnswer": {
         "properties": {
-          "sdp": {
+          "model": {
             "type": "string",
-            "title": "Sdp"
+            "title": "Model"
+          },
+          "address": {
+            "type": "string",
+            "title": "Address",
+            "description": "Where the browser connects. It works once, for this call"
           },
           "seconds": {
             "type": "integer",
@@ -1967,26 +1962,12 @@
         },
         "type": "object",
         "required": [
-          "sdp",
+          "model",
+          "address",
           "seconds",
           "next_position"
         ],
         "title": "CallAnswer"
-      },
-      "CallOffer": {
-        "properties": {
-          "sdp": {
-            "type": "string",
-            "maxLength": 100000,
-            "minLength": 10,
-            "title": "Sdp"
-          }
-        },
-        "type": "object",
-        "required": [
-          "sdp"
-        ],
-        "title": "CallOffer"
       },
       "Challenge": {
         "properties": {
@@ -2594,7 +2575,7 @@
           "result": {
             "type": "string",
             "title": "Result",
-            "description": "understood, unclear, different or missing"
+            "description": "understood, different or missing"
           },
           "heard": {
             "anyOf": [
@@ -3405,7 +3386,7 @@
             "type": "string",
             "enum": [
               "supabase",
-              "openai"
+              "gemini"
             ],
             "title": "Id"
           },

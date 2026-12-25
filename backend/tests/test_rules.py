@@ -12,14 +12,13 @@ from app.core.errors import AppError
 from app.core.rate_limit import RateLimiter
 from app.schemas import common
 from app.services import prompts
-from app.services.ai import _words_with_confidence
+from app.services.ai import VOICES
 from app.services.plans import LIMITS, current_plan
 from app.services.pronunciation import compare, understood_percent
 
 
 def results(target, heard):
-    words = compare(target, [(word, None) for word in heard.split()])
-    return [word.result for word in words]
+    return [word.result for word in compare(target, heard)]
 
 
 def test_pronunciation_ignores_case_punctuation_and_numbers():
@@ -30,13 +29,7 @@ def test_pronunciation_ignores_case_punctuation_and_numbers():
 def test_pronunciation_finds_the_problem_word():
     assert results("I like big ships", "I like big sheep") == ["understood"] * 3 + ["different"]
     assert results("She is very happy", "she is happy")[2] == "missing"
-    assert understood_percent(compare("Hello there", [])) == 0
-
-
-def test_pieces_become_words_with_their_weakest_confidence():
-    tokens = [("I", 0.9), (" comf", 0.8), ("ortable", 0.3), (".", 0.9)]
-    assert _words_with_confidence("I comfortable.", tokens) == [("I", 0.9), ("comfortable.", 0.3)]
-    assert _words_with_confidence("Other text", tokens) == [("Other", None), ("text", None)]
+    assert understood_percent(compare("Hello there", "")) == 0
 
 
 def test_streaks():
@@ -79,7 +72,7 @@ def test_every_choice_has_instructions_and_is_in_the_apps():
     assert set(get_args(common.Accent)) == set(prompts.ACCENTS) == ids("accents")
     assert set(get_args(common.Kind)) == set(prompts.KINDS) == {"topic", *ids("kinds")}
     assert set(get_args(common.ExplanationLanguage)) == set(prompts.EXPLAIN) == ids("languages")
-    assert set(get_args(common.Voice)) == ids("voices")
+    assert set(get_args(common.Voice)) == set(VOICES) == ids("voices")
     assert set(get_args(common.Mode)) == ids("modes")
     assert set(get_args(common.Minutes)) == set(shared["minutes"])
     assert set(get_args(common.Category)) == set(shared["mistakes"])

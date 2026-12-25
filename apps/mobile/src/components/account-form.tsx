@@ -1,7 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { Square, SquareCheck } from 'lucide-react-native';
 import { useState } from 'react';
-import type { TextInputProps } from 'react-native';
+import { Pressable, StyleSheet, type TextInputProps } from 'react-native';
 
+import { colors } from '@/constants/theme';
 import { ApiError } from '@/lib/client';
 import { useSession } from '@/lib/session';
 import { useAction } from '@/lib/use-load';
@@ -101,7 +103,8 @@ export function AccountForm({ kind, children }: Props) {
   const [values, setValues] = useState<Values>({ name: '', email: '', password: '', newPassword: '' });
   const [sent, setSent] = useState('');
   const { busy, error, run } = useAction();
-  const complete = ask.every((id) => values[id].trim() !== '');
+  const [adult, setAdult] = useState(false);
+  const complete = ask.every((id) => values[id].trim() !== '') && (kind !== 'register' || adult);
 
   const send = () =>
     run(async () => {
@@ -127,6 +130,16 @@ export function AccountForm({ kind, children }: Props) {
               onChangeText={(text) => setValues((current) => ({ ...current, [id]: text }))}
             />
           ))}
+          {kind === 'register' && (
+            <Pressable
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: adult }}
+              style={styles.adult}
+              onPress={() => setAdult(!adult)}>
+              {adult ? <SquareCheck color={colors.primary} /> : <Square color={colors.inkSoft} />}
+              <Body>I am 18 or older</Body>
+            </Pressable>
+          )}
           {error !== '' && <Problem>{error}</Problem>}
           <Button label={busy ? 'One moment…' : action} disabled={busy || !complete || !auth} onPress={send} />
         </>
@@ -135,3 +148,7 @@ export function AccountForm({ kind, children }: Props) {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  adult: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
+});

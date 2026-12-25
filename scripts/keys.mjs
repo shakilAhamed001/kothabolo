@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import readline from "node:readline";
 import { Writable } from "node:stream";
-import { backend, isWindows, root } from "./lib.mjs";
+import { backend, isWindows, openInBrowser, root } from "./lib.mjs";
 
 /** What each key must look like. The first two are public. The last two are secret. */
 export const keys = {
@@ -15,9 +15,12 @@ export const keys = {
     where: "Supabase > Settings > API Keys. It starts with sb_secret_",
     secret: true,
   },
-  OPENAI_API_KEY: {
-    looksRight: /^sk-\S+$/,
-    where: "https://platform.openai.com/api-keys. It starts with sk-",
+  GEMINI_API_KEY: {
+    looksRight: /^(AIza|AQ\.)\S{20,}$/,
+    where: "https://aistudio.google.com/apikey",
+    help: `This is the free key for the AI tutor. It needs no bank card. Your browser opens the page now.
+  Log in with your Google account, click "Create API key", and copy the key.`,
+    page: "https://aistudio.google.com/apikey",
     secret: true,
   },
 };
@@ -111,7 +114,7 @@ export function whatToCopy(have, found) {
   const supabase = ["SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "SUPABASE_SECRET_KEY"];
   const names = [];
   if (!have.SUPABASE_SECRET_KEY && supabase.every((name) => name in found)) names.push(...supabase);
-  if (!have.OPENAI_API_KEY && found.OPENAI_API_KEY) names.push("OPENAI_API_KEY");
+  if (!have.GEMINI_API_KEY && found.GEMINI_API_KEY) names.push("GEMINI_API_KEY");
   return names;
 }
 
@@ -132,8 +135,10 @@ export async function collectKeys(places = usualPlaces()) {
   }
 
   for (const name of missing()) {
-    const { looksRight, where, secret = false } = keys[name];
+    const { looksRight, where, help, page, secret = false } = keys[name];
     console.log(`\n  ${name} is missing.\n  You find it here: ${where}`);
+    if (help) console.log(`  ${help}`);
+    if (page && process.stdin.isTTY) openInBrowser(page);
     if (secret) console.log("  Copy it, right-click in this window to paste, and press Enter. You will not see it.");
     for (;;) {
       const answer = await ask("  Paste it here (or press Enter to skip): ", secret);

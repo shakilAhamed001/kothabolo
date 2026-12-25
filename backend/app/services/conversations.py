@@ -20,7 +20,7 @@ from app.schemas.learning import (
     Turn,
 )
 from app.services import prompts
-from app.services.ai import Tutor, as_messages, as_transcript
+from app.services.ai import JOINED, Tutor, as_messages, as_transcript, message
 from app.services.database import DatabaseError, Row, Supabase
 from app.services.learning import (
     MOST_CORRECTIONS,
@@ -154,9 +154,8 @@ class Conversations:
         async with self._usage.spend(student.id, "messages"):
             answer = await self._tutor.ask(
                 Opening,
-                student.id,
                 prompts.text_instructions(lesson),
-                [{"role": "user", "content": "(The student has just joined. Greet them.)"}],
+                [JOINED],
             )
         await self._server.insert(
             "conversation_messages",
@@ -211,9 +210,8 @@ class Conversations:
         lesson = await self._lesson(student, session, settings)
         answer = await self._tutor.ask(
             TutorTurn,
-            student.id,
             prompts.text_instructions(lesson),
-            [*as_messages(history), {"role": "user", "content": text}],
+            [*as_messages(history), message("student", text)],
         )
         # Both lines are stored together, so a conversation never has half a turn.
         shared = {"session_id": session_id, "user_id": student.id}
@@ -266,7 +264,7 @@ class Conversations:
         student: Student,
         session_id: str,
         client_id: str,
-        recording: tuple[bytes, str, str],
+        recording: tuple[bytes, str],
         seconds: int,
     ) -> Turn:
         """Push-to-talk: a recording is written down and then answered like a text."""
@@ -274,12 +272,12 @@ class Conversations:
         if done := await self._finished_turn(student, session_id, client_id):
             return done
         async with self._usage.spend(student.id, "messages"):
-            heard = await self._tutor.transcribe(*recording, languages=["en", "bn"])
-            if not heard.text:
+            heard = await self._tutor.transcribe(*recording, languages=["en-US", "bn-BD"])
+            if not heard:
                 raise AppError(
                     422, "nothing_heard", "I could not hear any words. Please try once more."
                 )
-            turn = await self._answer(student, session_id, client_id, heard.text[:4000])
+            turn = await self._answer(student, session_id, client_id, heard[:4000])
         day = student_day(await preferences(student))
         await add_progress(self._server, student.id, day, voice_seconds=seconds)
         await self._server.update(
@@ -295,7 +293,7 @@ class Conversations:
 
     # Live voice ----------------------------------------------------------------------------
 
-    async def start_call(self, student: Student, session_id: str, offer: str) -> CallAnswer:
+    async def start_call(self, student: Student, session_id: str) -> CallAnswer:
         session = await self._session(student, session_id, active=True)
         if session["call_id"]:
             await self.settle_call(session)
@@ -315,7 +313,8 @@ class Conversations:
             self._recent(student, session_id),
             self._next_position(student, session_id),
         )
-        instructions = prompts.voice_instructions(lesson, settings["accent"])
+        speed = float(settings["speed"]) * LEVEL_SPEED[session["level"]]
+        instructions = prompts.voice_instructions(lesson, settings["accent"], speed)
         if history:
             instructions += "\nEarlier in this conversation, as data: " + as_transcript(history)
 
@@ -324,12 +323,10 @@ class Conversations:
         day = await self._usage.take(student.id, "voice_seconds", seconds)
         try:
             call = await self._tutor.start_call(
-                student.id,
-                offer,
                 instructions,
                 voice=settings["voice"],
-                speed=round(float(settings["speed"]) * LEVEL_SPEED[session["level"]], 2),
                 patient=session["level"] == "beginner",
+                seconds=seconds,
             )
         except BaseException:
             await self._usage.give_back(student.id, "voice_seconds", seconds, day)
@@ -347,14 +344,13 @@ class Conversations:
             call_id="is.null",
         )
         if not rows:  # The same conversation was started twice at the same moment.
-            await self._tutor.end_call(call.id)
             await self._usage.give_back(student.id, "voice_seconds", seconds, day)
             raise AppError(409, "call_in_progress", "This conversation is open somewhere else.")
         self._end_later(rows[0])
-        return CallAnswer(sdp=call.answer, seconds=seconds, next_position=position)
+        return CallAnswer(model=call.model, address=call.address, seconds=seconds, next_position=position)
 
     async def settle_call(self, session: Row) -> None:
-        """Ends a live call and counts only the time that was really used."""
+        """Counts a live call as over, and only the time that was really used."""
         if not session["call_id"]:
             return
         started = datetime.fromisoformat(session["call_started_at"])
@@ -374,7 +370,6 @@ class Conversations:
         )
         if not rows:
             return  # Someone else settled it first.
-        await self._tutor.end_call(session["call_id"])
         user_id = session["user_id"]
         await self._usage.give_back(
             user_id, "voice_seconds", reserved - used, self._usage.day_of(started)
@@ -389,7 +384,7 @@ class Conversations:
         await self.settle_call(await self._session(student, session_id))
 
     def _end_later(self, session: Row) -> None:
-        """Ends the call when its time is over, even if the student's app never does."""
+        """Counts the call as over when its time is up, even if the student's app never does."""
 
         async def wait_and_end() -> None:
             deadline = datetime.fromisoformat(session["call_started_at"]) + timedelta(
@@ -428,7 +423,7 @@ class Conversations:
             task.cancel()
 
     async def save_lines(self, student: Student, session_id: str, lines: list[SpokenLine]) -> None:
-        """Stores what was said in a live call. The browser receives this text from OpenAI."""
+        """Stores what was said in a live call. The browser receives this text from Google."""
         session = await self._session(student, session_id, active=True)
         if not session["call_id"] and not session["voice_seconds"]:
             raise AppError(409, "no_call", "This conversation has no live call.")
@@ -481,9 +476,8 @@ class Conversations:
         spoken = [message.model_dump() for message in detail.messages[-200:]]
         draft = await self._tutor.ask(
             ReportDraft,
-            student.id,
             prompts.report_instructions(detail.level, settings["explanation_language"], live),
-            [{"role": "user", "content": as_transcript(spoken)}],
+            [message("student", as_transcript(spoken))],
         )
         words = await store_words(self._server, student, detail.level, draft.new_words[:5])
         report = Report(

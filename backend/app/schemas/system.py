@@ -16,7 +16,7 @@ class HealthResponse(BaseModel):
 
 
 class SetupItem(BaseModel):
-    id: Literal["supabase", "openai"]
+    id: Literal["supabase", "gemini"]
     name: str
     status: Literal["working", "keys_missing", "tables_missing", "problem"]
     missing: list[str]

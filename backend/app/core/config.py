@@ -26,14 +26,15 @@ class Settings(BaseSettings):
     supabase_publishable_key: str | None = None
     # SecretStr prints as ******** so that a key cannot leak into logs by accident.
     supabase_secret_key: SecretStr | None = None
-    openai_api_key: SecretStr | None = None
-    # Leave empty to use OpenAI itself. The automatic tests point this at a stand-in.
-    openai_base_url: str | None = None
+    gemini_api_key: SecretStr | None = None
+    # The automatic tests point this at a stand-in.
+    gemini_base_url: str = "https://generativelanguage.googleapis.com"
 
-    # Models can be changed here without touching the code. Checked on 25 December 2026.
-    openai_text_model: str = "gpt-6-luna"
-    openai_voice_model: str = "gpt-realtime-2.1-mini"
-    openai_transcribe_model: str = "gpt-transcribe"
+    # All of these are free to use within Google's limits. Checked on 25 December 2026.
+    # The next name in a list is used when the one before it is busy or used up.
+    gemini_text_models: str = "gemini-3.5-flash-lite,gemini-helium,gemini-3.1-flash-lite"
+    gemini_transcribe_models: str = "gemini-transcribe-1,gemini-3.5-transcribe"
+    gemini_voice_model: str = "gemini-4-live"
 
     # Daily limits start again at midnight in this time zone.
     limits_timezone: str = "Asia/Dhaka"

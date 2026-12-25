@@ -23,10 +23,9 @@ export function problemOf(error: unknown): MicrophoneState {
 }
 
 /** Measures how loud a sound is, from 0 to 1, until the returned function is called. */
-export function watchLevel(stream: MediaStream, onLevel: (level: number) => void) {
-  const audio = new AudioContext();
-  const analyser = audio.createAnalyser();
-  audio.createMediaStreamSource(stream).connect(analyser);
+export function watchLevel(source: AudioNode, onLevel: (level: number) => void) {
+  const analyser = source.context.createAnalyser();
+  source.connect(analyser);
   const samples = new Float32Array(analyser.fftSize);
   let frame = 0;
   let smooth = 0;
@@ -40,7 +39,7 @@ export function watchLevel(stream: MediaStream, onLevel: (level: number) => void
   measure();
   return () => {
     cancelAnimationFrame(frame);
-    void audio.close();
+    source.disconnect(analyser);
     onLevel(0);
   };
 }
@@ -87,12 +86,14 @@ export function useMicrophone(onLevel: (level: number) => void, record = false) 
     // The student may have left or pressed Stop while the browser was asking.
     if (thisAttempt !== attempt.current) return stopTracks();
 
-    const stopWatching = watchLevel(stream, (level) => {
+    const audio = new AudioContext();
+    const stopWatching = watchLevel(audio.createMediaStreamSource(stream), (level) => {
       onLevel(level);
       if (level > HEARD_LEVEL) setHeard(true);
     });
     release.current = () => {
       stopWatching();
+      void audio.close();
       stopTracks();
     };
     // For example, the headset was unplugged.

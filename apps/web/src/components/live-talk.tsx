@@ -121,8 +121,8 @@ export function LiveTalk({ id, put, callRef, onTimeUp, onUseText }: Props) {
         )}
       </div>
       <p className="mt-5 max-w-sm text-base text-ink/75">
-        The tutor is an AI and its voice is made by a computer. Your voice goes to OpenAI while you talk.
-        KothaBolo keeps the text, not the sound.
+        The tutor is an AI and its voice is made by a computer. Your voice goes to Google Gemini while you talk.
+        Google may use it to improve its products, so keep private details out. KothaBolo keeps the text, not the sound.
       </p>
     </div>
   );

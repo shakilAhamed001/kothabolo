@@ -141,8 +141,7 @@ export function createClient({ url, token, onLoggedOut }: Options) {
         client_id,
         seconds: String(Math.max(1, Math.round(recording.seconds))),
       }),
-    startCall: (id: string, sdp: string) =>
-      post<Schemas["CallAnswer"]>(`/conversations/${id}/call`, { sdp }, { timeout: 40_000 }),
+    startCall: (id: string) => post<Schemas["CallAnswer"]>(`/conversations/${id}/call`, {}, { timeout: 40_000 }),
     leaveCall: (id: string) => post<void>(`/conversations/${id}/call/end`, {}, { keepalive: true }),
     saveLines: (id: string, lines: SpokenLine[]) =>
       post<void>(`/conversations/${id}/lines`, { lines }, { keepalive: true }),

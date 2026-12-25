@@ -41,7 +41,7 @@ Add these under **Environment**:
 | `SUPABASE_URL` | Same as on your PC |
 | `SUPABASE_PUBLISHABLE_KEY` | Same as on your PC |
 | `SUPABASE_SECRET_KEY` | A new secret key, made for the live server |
-| `OPENAI_API_KEY` | A new key, made for the live server |
+| `GEMINI_API_KEY` | A new key, made for the live server |
 
 Open `https://YOUR-BACKEND/api/v1/health`. It should say `"status":"ok"`.
 
@@ -71,7 +71,7 @@ Now put the website address in `CORS_ORIGINS` on Render. With your own domain, l
 - Register with a new email address, confirm it, and reset the password once.
 - Have a live voice call on a phone and on a PC. The microphone needs `https://`, which Vercel provides.
 - Open `https://YOUR-WEBSITE/setup`. It must say that the page does not exist.
-- Set a monthly budget in the OpenAI dashboard.
+- Read [Google's rules for the free version](ACCOUNTS.md#googles-rules-for-the-free-version). The free limits are shared by all students, so they are enough for a small group, not for a busy website.
 - Have someone who knows the law read the privacy and terms pages. They are drafts.
 
 ## 6. The Android app
