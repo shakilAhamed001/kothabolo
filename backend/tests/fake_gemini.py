@@ -17,7 +17,14 @@ from fastapi.responses import JSONResponse
 app = FastAPI()
 # Tests read what KothaBolo sent, and can make the next requests fail.
 # "fail" is (status, details), "fail_models" does the same for some models only.
-state: dict = {"requests": [], "fail": None, "fail_models": {}, "heard": None, "passes": {}, "live": set()}
+state: dict = {
+    "requests": [],
+    "fail": None,
+    "fail_models": {},
+    "heard": None,
+    "passes": {},
+    "live": set(),
+}
 
 WORD = {
     "word": "Umpire",

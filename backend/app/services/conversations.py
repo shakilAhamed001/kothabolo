@@ -347,7 +347,9 @@ class Conversations:
             await self._usage.give_back(student.id, "voice_seconds", seconds, day)
             raise AppError(409, "call_in_progress", "This conversation is open somewhere else.")
         self._end_later(rows[0])
-        return CallAnswer(model=call.model, address=call.address, seconds=seconds, next_position=position)
+        return CallAnswer(
+            model=call.model, address=call.address, seconds=seconds, next_position=position
+        )
 
     async def settle_call(self, session: Row) -> None:
         """Counts a live call as over, and only the time that was really used."""
