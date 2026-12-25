@@ -8,7 +8,7 @@ Prices were checked on 25 December 2026. Look at the linked page before you deci
 | [Google AI Studio](https://aistudio.google.com) | The AI tutor (Gemini) | [Free](https://aistudio.google.com/docs/pricing) within daily limits. No bank card |
 | [GitHub](https://github.com) | Backup of the code, and going online | Free |
 | [Render](https://render.com) | The live backend | From $7 a month for a server that never sleeps |
-| [Vercel](https://vercel.com/pricing) | The live website | Free Hobby plan, or Pro at $20 a month. Check in their terms whether Hobby allows a business |
+| [Vercel](https://vercel.com/pricing) | The backend for the app, and the live website | Free Hobby plan for personal use. A business needs Pro at $20 a month |
 | [Expo](https://expo.dev/pricing) | Building the Android app | The free plan includes 15 Android builds |
 | [Google Play Console](https://play.google.com/console) | Publishing the Android app | [$25 once](https://support.google.com/googleplay/android-developer/answer/6112435) |
 

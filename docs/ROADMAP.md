@@ -1,6 +1,6 @@
 # Progress
 
-Version 1.1.1, 25 December 2026. All ten phases are written. This page says what was tested and what was not.
+Version 1.2.0, 25 December 2026. All ten phases are written. This page says what was tested and what was not.
 
 | Phase | State |
 | --- | --- |
@@ -14,6 +14,12 @@ Version 1.1.1, 25 December 2026. All ten phases are written. This page says what
 | 8. Progress | Finished |
 | 9. Subscriptions | Plans and daily limits work. Payments are not built |
 | 10. Testing and launch | Tests, security review and guides are done. Going online needs the owner's accounts |
+
+## Changed in 1.2.0
+
+- The Android app is an APK file that you can install. It asks once for the address of KothaBolo and remembers it. Without `https://` it only accepts addresses inside a home network, because passwords travel over it.
+- `npm run phone` lets the phone reach the PC and shows the address.
+- `npm run online` puts the backend on Vercel's free plan.
 
 ## Changed in 1.1.1
 

@@ -1,3 +1,4 @@
+// "npm run phone" does the same, and lets the Android app on your phone reach this PC.
 // "npm start", or a double-click on START-KOTHABOLO.bat: gets everything ready, starts KothaBolo
 // and opens the browser. The first time takes a few minutes. After that it takes seconds.
 import { spawnSync } from "node:child_process";
@@ -5,11 +6,13 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { collectKeys, readKeys } from "./keys.mjs";
+import { homeAddresses } from "./home-address.mjs";
 import {
   backend, fail, findPython, isWindows, nodeIsSupported, npm, openInBrowser, root, venvPython, versionOf, web,
 } from "./lib.mjs";
 import { startKothaBolo } from "./servers.mjs";
 
+const forPhone = process.argv.includes("--phone");
 const setupSql = path.join(root, "database", "setup.sql");
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -58,6 +61,21 @@ async function websiteIsReady() {
   }
 }
 
+function explainPhone(addresses) {
+  if (!addresses.length) {
+    return console.log("✗ This PC is not connected to Wi-Fi or a router, so your phone cannot reach it.\n");
+  }
+  console.log(`────────────────────────────────────────────────────────
+YOUR PHONE: connect it to the same Wi-Fi as this PC. Type this address in the KothaBolo app:
+
+    ${addresses[0]}
+${addresses.length > 1 ? `\nIf that does not work, try ${addresses.slice(1).join(" or ")}\n` : ""}
+If Windows asks about Python and the firewall, allow PRIVATE networks.
+Do this at home, not on public Wi-Fi.
+────────────────────────────────────────────────────────
+`);
+}
+
 function explainTables() {
   const url = readKeys(readFileSync(path.join(backend, ".env"), "utf8")).SUPABASE_URL ?? "";
   const project = url.match(/^https:\/\/([a-z0-9]+)\.supabase\.co/)?.[1];
@@ -94,7 +112,7 @@ const missing = await collectKeys();
 console.log(missing.length ? `  Still missing: ${missing.join(", ")}` : "  ✓ All four keys are in backend/.env");
 
 installIfNeeded();
-const { running } = await startKothaBolo("web");
+const { running } = await startKothaBolo("web", { forPhone });
 
 let status = null;
 while (running() && !(status = await readStatus())) await wait(1000);
@@ -121,4 +139,5 @@ if (running()) {
   console.log(`\n${problems.length ? "KothaBolo runs, but something above needs attention." : "✓ KothaBolo is ready."} ${address}`);
   console.log("Keep this window open while you use it. Close it to stop KothaBolo.\n");
   openInBrowser(address);
+  if (forPhone) explainPhone(await homeAddresses());
 }

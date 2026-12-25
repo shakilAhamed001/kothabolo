@@ -13,7 +13,7 @@ let auth: SupabaseClient["auth"] | null = null;
 let googleIsOn = false;
 
 export const api = createClient({
-  url: API_URL,
+  url: () => API_URL,
   token: async () => (await auth?.getSession())?.data.session?.access_token ?? null,
   onLoggedOut: () => void auth?.signOut({ scope: "local" }),
 });

@@ -45,7 +45,7 @@ http://localhost:8000/docs lists every endpoint while KothaBolo runs. Most need 
 
 ```
 GET /api/v1/health
-→ {"status": "ok", "service": "KothaBolo API", "version": "1.1.1"}
+→ {"status": "ok", "service": "KothaBolo API", "version": "1.2.0"}
 ```
 
 Every error has the same shape:

@@ -13,15 +13,15 @@ function portIsFree(port, host) {
 }
 
 /** "target" is "web" or "mobile". Returns once both programs have been started. */
-export async function startKothaBolo(target) {
+export async function startKothaBolo(target, { forPhone = target === "mobile" } = {}) {
   requireVenv();
   const app =
     target === "mobile"
       ? { name: "Android app", port: 8081, cwd: mobile, args: [packageFile(mobile, "expo", "bin", "cli"), "start"] }
       : { name: "Website", port: 3000, cwd: web, args: [packageFile(web, "next", "dist", "bin", "next"), "dev", "--port", "3000"] };
 
-  // A phone reaches the backend over Wi-Fi, so only mobile development opens it to the network.
-  const host = target === "mobile" ? "0.0.0.0" : "127.0.0.1";
+  // A phone reaches the backend over Wi-Fi, so only then is it open to the network.
+  const host = forPhone ? "0.0.0.0" : "127.0.0.1";
 
   for (const [name, port] of [["Backend", 8000], [app.name, app.port]]) {
     if (!(await portIsFree(port, host))) {

@@ -2,7 +2,7 @@
   "expo": {
     "name": "KothaBolo",
     "slug": "kothabolo",
-    "version": "1.1.1",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "kothabolo",
@@ -17,6 +17,13 @@
       "package": "com.kothabolo.app",
       "permissions": [
         "android.permission.RECORD_AUDIO"
+      ],
+      "versionCode": 4,
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
       ]
     },
     "web": {
@@ -37,6 +44,15 @@
         {
           "microphonePermission": "KothaBolo uses the microphone so that your tutor can hear you speak English.",
           "enableBackgroundPlayback": false
+        }
+      ],
+      "expo-build-properties",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
         }
       ]
     ],

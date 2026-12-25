@@ -10,11 +10,13 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { BackendStatus } from '@/components/backend-status';
+import { Button } from '@/components/button';
+import { ChooseServer } from '@/components/choose-server';
 import { Screen } from '@/components/screen';
 import { Loading, Problem } from '@/components/state';
 import { TutorAvatar } from '@/components/tutor-avatar';
 import { colors, fonts } from '@/constants/theme';
-import { SessionProvider, useSession } from '@/lib/session';
+import { addressCanChange, SessionProvider, useSession } from '@/lib/session';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -42,7 +44,7 @@ export default function RootLayout() {
 }
 
 function Screens() {
-  const { session, retry, isNew, setIsNew } = useSession();
+  const { session, retry, chooseServer, isNew, setIsNew } = useSession();
   const loggedIn = session.status === 'in';
 
   // A new student answers four questions first.
@@ -52,6 +54,8 @@ function Screens() {
     router.push('/welcome');
   }, [loggedIn, isNew, setIsNew]);
 
+  if (session.status === 'choose_server') return <ChooseServer />;
+
   if (session.status === 'loading' || session.status === 'problem') {
     return (
       <Screen edges={['top', 'bottom']}>
@@ -60,6 +64,9 @@ function Screens() {
           <Loading>Opening KothaBolo…</Loading>
         ) : (
           <Problem retry={retry}>{session.message}</Problem>
+        )}
+        {session.status === 'problem' && addressCanChange && (
+          <Button look="soft" label="Change the server address" onPress={chooseServer} />
         )}
         {session.status === 'problem' && __DEV__ && <BackendStatus />}
       </Screen>

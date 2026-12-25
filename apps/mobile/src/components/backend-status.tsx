@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { colors, shadow } from '@/constants/theme';
 import type { Health } from '@/lib/client';
-import { api, apiUrl } from '@/lib/session';
+import { api, serverAddress } from '@/lib/session';
 import { Button } from './button';
 import { Body, Heading, Label } from './typography';
 
@@ -49,7 +49,7 @@ export function BackendStatus() {
         <>
           <Label style={{ color: colors.danger }}>Not connected</Label>
           <Body>
-            Tried {apiUrl ?? 'no address'}. Check that your phone and PC use the same Wi-Fi, and that
+            Tried {serverAddress()}. Check that your phone and PC use the same Wi-Fi, and that
             Windows Firewall allows Python on private networks.
           </Body>
         </>

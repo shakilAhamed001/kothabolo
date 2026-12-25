@@ -56,7 +56,8 @@ type Request = {
 };
 
 type Options = {
-  url: string;
+  /** The backend's address. The Android app can change it while it runs. */
+  url: () => string;
   /** Returns the login token, or null when nobody is logged in. */
   token: () => Promise<string | null>;
   /** Called when the backend no longer accepts the login. */
@@ -81,7 +82,7 @@ export function createClient({ url, token, onLoggedOut }: Options) {
     const stop = new AbortController();
     const timer = setTimeout(() => stop.abort(), timeout);
     try {
-      const response = await fetch(`${url}/api/v1${path}`, {
+      const response = await fetch(`${url()}/api/v1${path}`, {
         method,
         headers,
         body: form ?? (json === undefined ? undefined : JSON.stringify(json)),

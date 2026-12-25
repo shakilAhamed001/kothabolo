@@ -5,12 +5,14 @@ import { createContext, use, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { ApiError, createClient, messageOf, type Me } from './client';
+import { isLocal, readAddress } from './server-address';
+
+const SAVED_ADDRESS = 'kothabolo.server';
 
 /**
- * The live app uses EXPO_PUBLIC_API_URL. While developing, the phone already knows
- * your PC's address because Expo sent the app from there, so the backend is on the same PC.
+ * An app made for one server has EXPO_PUBLIC_API_URL. Otherwise the student types the address once. While developing, the phone already knows your PC's address because Expo sent the app from there, so the backend is on the same PC.
  */
-function findApiUrl(): string | null {
+function findFixedAddress(): string | null {
   const configured = process.env.EXPO_PUBLIC_API_URL;
   if (configured) return configured;
   const pc = Constants.expoConfig?.hostUri?.split(':')[0];
@@ -18,25 +20,52 @@ function findApiUrl(): string | null {
   return __DEV__ ? 'http://localhost:8000' : null;
 }
 
-export const apiUrl = findApiUrl();
+const fixedAddress = findFixedAddress();
+/** True for the APK that works with any KothaBolo server. */
+export const addressCanChange = fixedAddress === null;
+
+let address = fixedAddress;
+export const serverAddress = () => address ?? '';
 
 /** Supabase handles passwords and logins. Everything else goes through our own backend. */
 let auth: SupabaseClient['auth'] | null = null;
 
 export const api = createClient({
-  url: apiUrl ?? '',
+  url: serverAddress,
   token: async () => (await auth?.getSession())?.data.session?.access_token ?? null,
   onLoggedOut: () => void auth?.signOut({ scope: 'local' }),
 });
 
 async function connect() {
   if (auth) return auth;
-  if (!apiUrl) throw new ApiError('no_address', 'This app was built without the address of its backend.');
+  address ??= await AsyncStorage.getItem(SAVED_ADDRESS);
+  if (!address) return null;
   const { supabase_url: url, supabase_publishable_key: key } = await api.config();
   auth ??= createSupabase(url, key, {
     auth: { storage: AsyncStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
   }).auth;
   return auth;
+}
+
+/** Checks that KothaBolo answers at this address, then remembers it. */
+async function connectTo(typed: string) {
+  const candidate = readAddress(typed);
+  const server = createClient({ url: () => candidate, token: async () => null, onLoggedOut: () => {} });
+  try {
+    await server.config();
+  } catch (error) {
+    if (error instanceof ApiError && !['offline', 'too_slow', 'request_failed'].includes(error.code)) throw error;
+    throw new ApiError(
+      'no_server',
+      isLocal(candidate)
+        ? `KothaBolo did not answer at ${candidate}. Is "npm run phone" running on the PC, and is this phone on the same Wi-Fi?`
+        : `KothaBolo did not answer at ${candidate}. Check the spelling and your internet connection.`
+    );
+  }
+  await AsyncStorage.setItem(SAVED_ADDRESS, candidate);
+  void auth?.stopAutoRefresh();
+  auth = null;
+  address = candidate;
 }
 
 // Android stops timers in the background, so refresh the login only while the app is open.
@@ -48,6 +77,7 @@ AppState.addEventListener('change', (state) => {
 export type Session =
   | { status: 'loading' }
   | { status: 'problem'; message: string }
+  | { status: 'choose_server' }
   | { status: 'out' }
   | { status: 'in'; me: Me };
 
@@ -56,6 +86,9 @@ type Value = {
   auth: SupabaseClient['auth'] | null;
   setMe: (me: Me) => void;
   retry: () => void;
+  /** Opens the screen that asks for the server's address. */
+  chooseServer: () => void;
+  moveTo: (typed: string) => Promise<void>;
   /** True right after registration, so the app asks the first questions. */
   isNew: boolean;
   setIsNew: (isNew: boolean) => void;
@@ -111,6 +144,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     connect()
       .then((supabaseAuth) => {
         if (!current) return;
+        if (!supabaseAuth) return setSession({ status: 'choose_server' });
         setConnection(supabaseAuth);
         const { data } = supabaseAuth.onAuthStateChange((_, login) => {
           if (login) {
@@ -135,9 +169,17 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     setSession({ status: 'loading' });
     setAttempt((number) => number + 1);
   };
+  const chooseServer = () => setSession({ status: 'choose_server' });
+  const moveTo = async (typed: string) => {
+    await connectTo(typed);
+    retry();
+  };
   const setMe = (me: Me) => setSession({ status: 'in', me });
 
   return (
-    <SessionContext value={{ session, auth: connection, setMe, retry, isNew, setIsNew }}>{children}</SessionContext>
+    <SessionContext
+      value={{ session, auth: connection, setMe, retry, chooseServer, moveTo, isNew, setIsNew }}>
+      {children}
+    </SessionContext>
   );
 }

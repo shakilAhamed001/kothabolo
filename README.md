@@ -52,25 +52,37 @@ Until you add your own email service, Supabase sends only about 2 emails an hour
 
 ## The Android app on your phone
 
-1. Install **Expo Go** from the Google Play Store. Connect the phone and the PC to the same Wi-Fi.
-2. Open a terminal in the `kothabolo` folder. The first time, type this and wait until it finishes:
+You need the file `kothabolo-1.2.0.apk`. Open it on the phone and tap **Install**. Android asks you to allow installing from that app, because the file does not come from the Play Store.
+
+The app needs the KothaBolo backend. It asks for the address once. There are two ways.
+
+### With your PC, at home
+
+1. Connect the phone and the PC to the same Wi-Fi.
+2. Close the KothaBolo window if it is running. Open a terminal in the `kothabolo` folder and type:
 
    ```
-   npm run setup
+   npm run phone
    ```
 
-3. Close the KothaBolo window if it is running. Then type:
+3. If Windows Firewall asks, allow access on **private networks** only.
+4. The window shows an address such as `192.168.1.5:8000`. Type it in the app and tap **Connect**.
 
-   ```
-   npm run dev:mobile
-   ```
+The PC must stay on. While this command runs, devices on the same Wi-Fi can reach your backend. Use it at home, not on public Wi-Fi.
 
-4. If Windows Firewall asks, allow access on **private networks** only.
-5. Scan the QR code with Expo Go.
+### Without your PC, from anywhere
 
-While this command runs, devices on the same Wi-Fi can reach your backend. Use it at home, not on public Wi-Fi.
+Type this in the same folder:
 
-The Android app has typing and push to talk. Live voice calls are on the website only, because Expo Go cannot run the technology behind them.
+```
+npm run online
+```
+
+It puts the backend on [Vercel](https://vercel.com), which is free for personal use. The first time, your browser opens and you make a free account. At the end you get an address for the app. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the limits.
+
+The app has typing and push to talk. Live voice calls are on the website only.
+
+To change the app itself, use `npm run setup` once and then `npm run dev:mobile`, with **Expo Go** on the phone.
 
 ## Commands
 
@@ -79,6 +91,8 @@ Type these in a terminal in the `kothabolo` folder.
 | Command | What it does |
 | --- | --- |
 | `npm start` | Gets everything ready, starts KothaBolo and opens the browser |
+| `npm run phone` | The same, and lets the Android app on your phone reach this PC |
+| `npm run online` | Puts the backend on a free server, so the app works without your PC |
 | `npm run doctor` | Checks that your computer has the right tools |
 | `npm run setup` | Installs everything, with the Android app. It keeps your keys |
 | `npm run dev` | Starts the backend and the website |
@@ -113,7 +127,7 @@ Type these in a terminal in the `kothabolo` folder.
 
 **"running scripts is disabled on this system."** This happens in PowerShell. Use the Command Prompt (`cmd`) instead.
 
-**The phone cannot connect.** Check that both devices use the same Wi-Fi, and that Windows Firewall allows Python on private networks. Guest Wi-Fi often blocks devices from seeing each other.
+**The phone cannot connect.** Check that `npm run phone` is running, that both devices use the same Wi-Fi, and that Windows Firewall allows Python on private networks. Open `http://` + the address + `/api/v1/health` in the phone's browser: if that does not say `ok`, the Wi-Fi or the firewall is the reason. In Windows, the Wi-Fi must be set to **Private network** (Settings > Network & internet > Wi-Fi > your network). Guest Wi-Fi often blocks devices from seeing each other.
 
 **"The database tables are missing."** Do the step [Create the tables](#create-the-tables), then click **Try again**.
 

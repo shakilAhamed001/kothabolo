@@ -2,6 +2,20 @@
 
 Do this when KothaBolo works on your PC. I did not carry out these steps, because they need your own accounts. The settings come from each company's documentation, read on 25 December 2026.
 
+## The short way: only the backend, free, for you and a few testers
+
+In the `kothabolo` folder, type `npm run online`. It asks you to log in to Vercel, sends the backend and the four keys, and shows an address for the Android app. You need no GitHub account and no bank card. `backend/.env` stays on your PC.
+
+Know this about Vercel's free Hobby plan:
+
+- It is [for personal, non-commercial use](https://vercel.com/docs/plans/hobby). Before you earn money with KothaBolo, change to a paid plan.
+- When the free amount is used up, Vercel pauses the backend.
+- Vercel can run several copies of the backend at once. Each copy counts the speed limit for requests alone, and the end time of a live voice call can be missed. The Android app has no live voice, so this matters only for a public website. Use step 2 for that.
+
+I tested the steps with a stand-in for Vercel, and Vercel's own builder accepts the backend. I did not send it to the real Vercel, because that needs your account.
+
+## The complete way: website, backend and Play Store
+
 Go in this order. Each step needs an address from the one before it.
 
 ## 1. Put the code on GitHub

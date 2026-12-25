@@ -10,7 +10,7 @@ const answerWith = (response: () => Promise<Response>) => {
 };
 const onLoggedOut = vi.fn();
 const client = (token: string | null = null) =>
-  createClient({ url: "http://backend", token: async () => token, onLoggedOut });
+  createClient({ url: () => "http://backend", token: async () => token, onLoggedOut });
 const refuse = (status: number, code: string, message: string) => () =>
   Promise.resolve(Response.json({ error: { code, message, fields: [] } }, { status }));
 
