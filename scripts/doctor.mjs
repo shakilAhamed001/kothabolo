@@ -20,15 +20,18 @@ const checks = [
   },
   {
     ok: Boolean(git),
+    optional: true,
     good: `Git ${git}`,
-    bad: "Git was not found. Install it from https://git-scm.com/downloads",
+    bad: "Git was not found. KothaBolo runs without it. You need it later to back up your code: https://git-scm.com/downloads",
   },
 ];
 
 console.log("\nKothaBolo computer check\n");
-for (const { ok, good, bad } of checks) console.log(ok ? `  ✓ ${good}` : `  ✗ ${bad}`);
+for (const { ok, optional, good, bad } of checks) {
+  console.log(ok ? `  ✓ ${good}` : `  ${optional ? "–" : "✗"} ${bad}`);
+}
 
-if (checks.every((check) => check.ok)) {
+if (checks.every(({ ok, optional }) => ok || optional)) {
   console.log('\nEverything is ready. Next, run "npm run setup".\n');
 } else {
   console.log("\nInstall what is missing, close and reopen the terminal, then run this again.\n");

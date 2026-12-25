@@ -1,6 +1,6 @@
 // Helpers shared by the scripts in this folder. They use only what Node.js already includes.
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -81,4 +81,21 @@ export function findPython() {
 export function nodeIsSupported(version) {
   const [major, minor] = version.split(".").map(Number);
   return (major === 22 && minor >= 13) || (major === 24 && minor >= 3) || major >= 26;
+}
+
+export const setupSqlFile = path.join(root, "database", "setup.sql");
+
+/** All migrations in one text, to paste into Supabase. If one line fails, nothing is changed. */
+export function setupSql() {
+  const folder = path.join(root, "database", "migrations");
+  const parts = readdirSync(folder)
+    .filter((name) => name.endsWith(".sql"))
+    .sort()
+    .map((name) => `-- ${name}\n${readFileSync(path.join(folder, name), "utf8").trim()}\n`);
+  return [
+    "-- Creates all KothaBolo tables, privacy rules and content in a new Supabase project.\n" +
+      '-- Made by "npm run sync" from the files in database/migrations. Do not edit it here.\nbegin;\n',
+    ...parts,
+    "commit;\n",
+  ].join("\n");
 }

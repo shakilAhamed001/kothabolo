@@ -1,10 +1,12 @@
 // "npm run sync": run this after changing the backend's requests or responses, or
 // a file in contracts/. It gives both apps identical copies.
-import { copyFileSync } from "node:fs";
+// It also joins the files in database/migrations into database/setup.sql.
+import { copyFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { backend, mobile, packageFile, requireVenv, root, run, sharedFiles, venvPython, web } from "./lib.mjs";
+import { backend, mobile, packageFile, requireVenv, root, run, setupSql, setupSqlFile, sharedFiles, venvPython, web } from "./lib.mjs";
 
 requireVenv();
+writeFileSync(setupSqlFile, setupSql());
 run("Describing the API", venvPython, ["-m", "app.export_openapi"], backend);
 const cli = packageFile(web, "openapi-typescript", "bin", "cli.js");
 for (const app of [web, mobile]) {

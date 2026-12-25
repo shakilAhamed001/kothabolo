@@ -1,7 +1,7 @@
 // "npm run check": runs every automatic check. Run it before saving work to Git.
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { backend, fail, mobile, npm, requireVenv, root, run, sharedFiles, venvPython, web } from "./lib.mjs";
+import { backend, fail, mobile, npm, requireVenv, root, run, setupSql, setupSqlFile, sharedFiles, venvPython, web } from "./lib.mjs";
 
 requireVenv();
 for (const app of [web, mobile]) {
@@ -12,6 +12,8 @@ for (const app of [web, mobile]) {
     }
   }
 }
+if (readFileSync(setupSqlFile, "utf8") !== setupSql()) fail('database/setup.sql is out of date. Run "npm run sync".');
+run("Start file: tests", process.execPath, ["--test", path.join(root, "scripts", "keys.test.mjs")], root);
 run("Backend: code style", venvPython, ["-m", "ruff", "check", "."], backend);
 run("Backend: tests", venvPython, ["-m", "pytest", "-q"], backend);
 npm("Website: code style", ["run", "lint"], web);

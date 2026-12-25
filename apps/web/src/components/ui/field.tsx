@@ -6,7 +6,7 @@ export const inputStyle =
 type Props = ComponentProps<"input"> & { label: string; hint?: string };
 
 export function Field({ label, hint, ...props }: Props) {
-  // Next.js keeps recently visited pages in the background, so a fixed id could appear twice.
+  // The same field can appear twice on one page, so every one gets its own id.
   const id = useId();
   return (
     <div>

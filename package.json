@@ -6,6 +6,7 @@
   "type": "module",
   "engines": { "node": "^22.13.0 || ^24.3.0 || >=26.0.0" },
   "scripts": {
+    "start": "node scripts/start.mjs",
     "doctor": "node scripts/doctor.mjs",
     "setup": "node scripts/setup.mjs",
     "dev": "node scripts/dev.mjs web",

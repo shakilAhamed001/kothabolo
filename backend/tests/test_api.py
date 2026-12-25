@@ -2,7 +2,9 @@ import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
+from starlette.responses import JSONResponse
 
+from app.core.body_size import MOST_BYTES, LimitBodySize
 from app.core.config import Settings
 from app.export_openapi import CONTRACT_FILE, current_contract
 from app.main import create_app
@@ -118,3 +120,22 @@ def test_swapped_supabase_keys_are_refused_without_printing_them(values):
 def test_contract_file_is_up_to_date():
     saved = CONTRACT_FILE.read_text(encoding="utf-8")
     assert saved == current_contract(), 'Run "npm run sync" from the main folder.'
+
+
+def test_very_large_requests_are_refused_before_they_are_read():
+    response = client().post("/api/v1/conversations", content=b"x" * (8 * 1024 * 1024))
+    assert response.status_code == 413
+    assert response.json()["error"]["code"] == "too_large"
+
+
+def test_large_requests_without_a_stated_size_are_cut_off():
+    read = []
+
+    async def reader(scope, receive, send):
+        while (message := await receive())["type"] == "http.request":
+            read.append(len(message["body"]))
+        await JSONResponse({})(scope, receive, send)
+
+    megabytes = (b"x" * (1024 * 1024) for _ in range(20))
+    TestClient(LimitBodySize(reader)).post("/", content=megabytes)
+    assert sum(read) <= MOST_BYTES

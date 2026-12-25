@@ -17,6 +17,7 @@ from app.api import (
     vocabulary,
 )
 from app.core.auth import TokenChecker
+from app.core.body_size import LimitBodySize
 from app.core.config import Settings, get_settings
 from app.core.errors import add_error_handlers
 from app.core.rate_limit import RateLimiter
@@ -60,6 +61,7 @@ def create_app(settings: Settings) -> FastAPI:
     app.state.tokens = TokenChecker(supabase)
     app.state.rate_limiter = RateLimiter()
 
+    app.add_middleware(LimitBodySize)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,

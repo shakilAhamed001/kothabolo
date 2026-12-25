@@ -34,7 +34,7 @@ def not_found(what: str) -> AppError:
     return AppError(404, "not_found", f"This {what} does not exist.")
 
 
-def _response(
+def error_response(
     status: int,
     code: str,
     message: str,
@@ -46,12 +46,12 @@ def _response(
 
 
 async def handle_app_error(_: Request, exc: AppError) -> JSONResponse:
-    return _response(exc.status, exc.code, exc.message)
+    return error_response(exc.status, exc.code, exc.message)
 
 
 async def handle_http_error(_: Request, exc: HTTPException) -> JSONResponse:
     code = CODES.get(exc.status_code, "request_failed")
-    return _response(exc.status_code, code, str(exc.detail), headers=exc.headers)
+    return error_response(exc.status_code, code, str(exc.detail), headers=exc.headers)
 
 
 async def handle_validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
@@ -60,12 +60,16 @@ async def handle_validation_error(_: Request, exc: RequestValidationError) -> JS
         FieldError(field=".".join(str(part) for part in error["loc"]), message=error["msg"])
         for error in exc.errors()
     ]
-    return _response(422, "invalid_request", "Some of the information sent is not valid.", fields)
+    return error_response(
+        422, "invalid_request", "Some of the information sent is not valid.", fields
+    )
 
 
 async def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
     logger.error("Unexpected error on %s %s", request.method, request.url.path, exc_info=exc)
-    return _response(500, "server_error", "Something went wrong on our side. Please try again.")
+    return error_response(
+        500, "server_error", "Something went wrong on our side. Please try again."
+    )
 
 
 def add_error_handlers(app: FastAPI) -> None:
