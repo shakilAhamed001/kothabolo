@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ApiError, getHealth, getSetup, type Health, type Setup } from "@/lib/api";
+import { ApiError, messageOf, type Health, type Setup } from "@/lib/client";
+import { api } from "@/lib/session";
 import { Button } from "./ui/button";
 
 type State =
@@ -12,15 +13,14 @@ type State =
 
 async function load(): Promise<State> {
   try {
-    const health = await getHealth();
-    const setup = await getSetup().catch((error) => {
+    const health = await api.health();
+    const setup = await api.setup().catch((error) => {
       if (error instanceof ApiError && error.code === "not_found") return null;
       throw error;
     });
     return { step: "ready", health, setup };
   } catch (error) {
-    const message = error instanceof ApiError ? error.message : "Something went wrong.";
-    return { step: "offline", message };
+    return { step: "offline", message: messageOf(error) };
   }
 }
 
@@ -29,6 +29,13 @@ const tones = {
   warning: "text-warning",
   danger: "text-danger",
   muted: "text-muted",
+};
+
+const results: Record<Setup["items"][number]["status"], { state: string; tone: keyof typeof tones }> = {
+  working: { state: "Working", tone: "success" },
+  keys_missing: { state: "Keys missing", tone: "warning" },
+  tables_missing: { state: "Tables missing", tone: "warning" },
+  problem: { state: "Not working", tone: "danger" },
 };
 
 function Row(props: {
@@ -90,23 +97,23 @@ export function SetupStatus() {
             <Row name="Backend" state="Connected" tone="success">
               Version {state.health.version}
             </Row>
-            {state.setup?.items.map((item) =>
-              item.keys_added ? (
-                <Row key={item.id} name={item.name} state="Keys added" tone="success">
-                  Not tested yet. We connect it in Phase {item.needed_in_phase}.
-                </Row>
-              ) : (
-                <Row key={item.id} name={item.name} state="Keys missing" tone="warning">
-                  Needed in Phase {item.needed_in_phase}. Then add these to{" "}
-                  <code className="text-ink">backend/.env</code> and restart KothaBolo:
-                  {item.missing.map((name) => (
-                    <code key={name} className="block text-sm text-ink">
-                      {name}
-                    </code>
-                  ))}
-                </Row>
-              ),
-            )}
+            {state.setup?.items.map(({ id, name, status, message, missing }) => (
+              <Row key={id} name={name} {...results[status]}>
+                {status === "keys_missing" ? (
+                  <>
+                    Close KothaBolo, then open the start file again. It asks for:
+                    {missing.map((key) => (
+                      <code key={key} className="block text-sm text-ink">
+                        {key}
+                      </code>
+                    ))}
+                  </>
+                ) : (
+                  message
+                )}
+                {status === "tables_missing" && " Follow the step “Create the tables” in README.md."}
+              </Row>
+            ))}
           </>
         )}
       </ul>

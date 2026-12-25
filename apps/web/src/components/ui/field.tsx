@@ -1,7 +1,7 @@
 import { useId, type ComponentProps } from "react";
 
 export const inputStyle =
-  "min-h-13 w-full rounded-2xl border border-slate-400 bg-card px-4 text-ink placeholder:text-muted focus:border-primary disabled:cursor-not-allowed disabled:bg-slate-100";
+  "min-h-13 w-full rounded-2xl border border-field bg-card px-4 text-ink placeholder:text-muted focus:border-primary disabled:cursor-not-allowed disabled:bg-line";
 
 type Props = ComponentProps<"input"> & { label: string; hint?: string };
 

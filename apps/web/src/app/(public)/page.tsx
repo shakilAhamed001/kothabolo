@@ -5,7 +5,6 @@ import { LevelExamples } from "@/components/level-examples";
 import { TutorAvatar } from "@/components/tutor-avatar";
 import { Button } from "@/components/ui/button";
 import { inputStyle } from "@/components/ui/field";
-import { available } from "@/lib/availability";
 import { MAX_TOPIC_LENGTH } from "@/lib/practice";
 
 const tutors = [
@@ -32,7 +31,7 @@ export default function Home() {
       <section className="grid gap-12 pt-8 pb-20 md:pt-14 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-16">
         <div>
           <h1 className="text-5xl sm:text-6xl lg:text-7xl">
-            Talk about anything. <span className="text-primary">In English.</span>
+            Talk about anything. <span className="text-link">In English.</span>
           </h1>
           <p className="mt-5 max-w-lg text-xl text-muted">
             KothaBolo is an AI tutor that asks real questions, listens to your answers and fixes the
@@ -57,12 +56,6 @@ export default function Home() {
               </Button>
             </div>
           </Form>
-          {!available.tutor && (
-            <p className="mt-3 max-w-lg text-muted">
-              KothaBolo is still being built. You can look around now, but conversations with the tutor
-              are not open yet.
-            </p>
-          )}
         </div>
 
         <figure className="rounded-[2rem] bg-card p-5 shadow-soft sm:p-7">
@@ -85,7 +78,7 @@ export default function Home() {
         <LevelExamples />
       </section>
 
-      <section className="grid gap-8 rounded-[2rem] bg-ink p-7 text-white sm:p-12 md:grid-cols-2 md:items-center">
+      <section className="grid gap-8 rounded-[2rem] bg-panel p-7 text-white sm:p-12 md:grid-cols-2 md:items-center">
         <div>
           <h2 className="text-3xl sm:text-4xl">Stuck on a word? Say it in Bangla.</h2>
           <p className="mt-4 text-lg text-blue-100">

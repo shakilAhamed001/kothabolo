@@ -17,7 +17,7 @@ export default function PublicLayout({ children }: LayoutProps<"/">) {
           <p>KothaBolo. Speak English. Build Confidence.</p>
           <nav aria-label="Footer" className="-mx-3 flex flex-wrap">
             {links.map(({ href, label }) => (
-              <Link key={href} href={href} className="flex min-h-11 items-center px-3 hover:text-primary">
+              <Link key={href} href={href} className="flex min-h-11 items-center px-3 hover:text-link">
                 {label}
               </Link>
             ))}

@@ -2,9 +2,10 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 
 const styles = {
-  primary: "bg-primary text-white hover:bg-primary-dark",
-  soft: "bg-primary-soft text-primary-dark hover:bg-blue-100",
+  primary: "bg-primary text-white hover:bg-primary-hover",
+  soft: "bg-primary-soft text-primary-dark hover:bg-line",
   plain: "text-ink hover:bg-primary-soft",
+  danger: "border border-danger text-danger hover:bg-danger hover:text-card",
 };
 
 type Look = { look?: keyof typeof styles };

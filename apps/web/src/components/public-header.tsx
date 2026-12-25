@@ -3,6 +3,7 @@
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { useSession } from "@/lib/session";
 import { Logo } from "./logo";
 import { ButtonLink } from "./ui/button";
 
@@ -15,6 +16,10 @@ const links = [
 export function PublicHeader() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const loggedIn = useSession().session.status === "in";
+  const main = loggedIn
+    ? { href: "/dashboard", label: "Open KothaBolo" }
+    : { href: "/register", label: "Create account" };
 
   return (
     <header className="mx-auto w-full max-w-6xl px-5 py-3">
@@ -28,10 +33,12 @@ export function PublicHeader() {
           ))}
         </nav>
         <div className="hidden gap-2 md:flex">
-          <ButtonLink href="/login" look="plain">
-            Log in
-          </ButtonLink>
-          <ButtonLink href="/topics">Choose a topic</ButtonLink>
+          {!loggedIn && (
+            <ButtonLink href="/login" look="plain">
+              Log in
+            </ButtonLink>
+          )}
+          <ButtonLink href={main.href}>{main.label}</ButtonLink>
         </div>
         <button
           type="button"
@@ -46,7 +53,7 @@ export function PublicHeader() {
       </div>
       {open && (
         <nav id="phone-menu" aria-label="Main" className="mt-2 rounded-3xl bg-card p-3 shadow-soft md:hidden">
-          {[...links, { href: "/login", label: "Log in" }].map(({ href, label }) => (
+          {[...links, ...(loggedIn ? [] : [{ href: "/login", label: "Log in" }])].map(({ href, label }) => (
             <Link
               key={href}
               href={href}
@@ -56,8 +63,8 @@ export function PublicHeader() {
               {label}
             </Link>
           ))}
-          <ButtonLink href="/topics" onClick={close} className="mt-2 w-full">
-            Choose a topic
+          <ButtonLink href={main.href} onClick={close} className="mt-2 w-full">
+            {main.label}
           </ButtonLink>
         </nav>
       )}

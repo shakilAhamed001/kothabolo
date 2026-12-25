@@ -29,10 +29,509 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Which keys are still missing? (development only)
-         * @description Names the missing settings. It never returns a key, and it is hidden in production.
+         * Do the keys work? (development only)
+         * @description Tests the connections. It never returns a key, and it is hidden in production.
          */
         get: operations["read_setup_api_v1_setup_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the apps need before a student logs in */
+        get: operations["read_config_api_v1_config_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The student's profile, settings and plan */
+        get: operations["read_me_api_v1_me_get"];
+        put?: never;
+        post?: never;
+        /** Delete the account and everything in it */
+        delete: operations["delete_account_api_v1_me_delete"];
+        options?: never;
+        head?: never;
+        /** Change the student's name */
+        patch: operations["change_profile_api_v1_me_patch"];
+        trace?: never;
+    };
+    "/api/v1/me/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change settings */
+        patch: operations["change_preferences_api_v1_me_preferences_patch"];
+        trace?: never;
+    };
+    "/api/v1/me/learning-data": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete all practice, keep the account */
+        delete: operations["delete_learning_data_api_v1_me_learning_data_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subscription": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The plan, and what is left today */
+        get: operations["read_subscription_api_v1_subscription_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Past conversations, newest first, 20 at a time */
+        get: operations["read_all_api_v1_conversations_get"];
+        put?: never;
+        /** Start a conversation about any topic */
+        post: operations["create_api_v1_conversations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One conversation with its messages, corrections and report */
+        get: operations["read_one_api_v1_conversations__id__get"];
+        put?: never;
+        post?: never;
+        /** Delete a conversation */
+        delete: operations["delete_api_v1_conversations__id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{id}/opening": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The tutor's first message (text and push-to-talk) */
+        post: operations["opening_api_v1_conversations__id__opening_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a text message and get the tutor's answer */
+        post: operations["send_message_api_v1_conversations__id__messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{id}/speech": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a recording and get the tutor's answer */
+        post: operations["send_speech_api_v1_conversations__id__speech_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{id}/call": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Connect a live voice call */
+        post: operations["start_call_api_v1_conversations__id__call_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{id}/call/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Leave a live call, for example to pause */
+        post: operations["leave_call_api_v1_conversations__id__call_end_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{id}/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save what was said in a live call */
+        post: operations["save_lines_api_v1_conversations__id__lines_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End the conversation and write its report */
+        post: operations["end_api_v1_conversations__id__end_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Try again to write the report of an ended conversation */
+        post: operations["write_report_api_v1_conversations__id__report_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/grammar/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check a sentence or a short text */
+        post: operations["check_api_v1_grammar_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/grammar/corrections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The latest 50 corrections */
+        get: operations["read_corrections_api_v1_grammar_corrections_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/grammar/patterns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The kinds of mistake that keep coming back */
+        get: operations["read_patterns_api_v1_grammar_patterns_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vocabulary/daily": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Five words for today, at the student's level */
+        get: operations["read_daily_api_v1_vocabulary_daily_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vocabulary/saved": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The student's own words */
+        get: operations["read_saved_api_v1_vocabulary_saved_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vocabulary/saved/{word_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save a word */
+        put: operations["save_api_v1_vocabulary_saved__word_id__put"];
+        post?: never;
+        /** Remove a saved word */
+        delete: operations["remove_api_v1_vocabulary_saved__word_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vocabulary/saved/{word_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record a flashcard or quiz answer */
+        post: operations["review_api_v1_vocabulary_saved__word_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vocabulary/quiz": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Up to ten questions about saved words */
+        get: operations["read_quiz_api_v1_vocabulary_quiz_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pronunciation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The latest 50 attempts */
+        get: operations["read_attempts_api_v1_pronunciation_get"];
+        put?: never;
+        /** Find out which words were understood */
+        post: operations["attempt_api_v1_pronunciation_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/challenges/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Today's challenge, and the feedback if it is done */
+        get: operations["read_today_api_v1_challenges_today_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/challenges/today/text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer today's challenge in writing */
+        post: operations["answer_in_writing_api_v1_challenges_today_text_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/challenges/today/speech": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer today's challenge aloud */
+        post: operations["answer_aloud_api_v1_challenges_today_speech_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/challenges/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The latest 30 finished challenges */
+        get: operations["read_history_api_v1_challenges_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Totals, streak and the last twelve weeks */
+        get: operations["read_progress_api_v1_progress_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -45,6 +544,262 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** BetterExpression */
+        BetterExpression: {
+            /**
+             * Said
+             * @description Something the student really said
+             */
+            said: string;
+            /** Better */
+            better: string;
+        };
+        /** Body_answer_aloud_api_v1_challenges_today_speech_post */
+        Body_answer_aloud_api_v1_challenges_today_speech_post: {
+            /**
+             * Audio
+             * Format: binary
+             * @description webm, ogg, m4a, mp3 or wav, up to 6 MB
+             */
+            audio: string;
+        };
+        /** Body_answer_in_writing_api_v1_challenges_today_text_post */
+        Body_answer_in_writing_api_v1_challenges_today_text_post: {
+            /** Text */
+            text: string;
+        };
+        /** Body_attempt_api_v1_pronunciation_post */
+        Body_attempt_api_v1_pronunciation_post: {
+            /** Target */
+            target: string;
+            /**
+             * Audio
+             * Format: binary
+             * @description webm, ogg, m4a, mp3 or wav, up to 6 MB
+             */
+            audio: string;
+        };
+        /** Body_delete_account_api_v1_me_delete */
+        Body_delete_account_api_v1_me_delete: {
+            /**
+             * Confirm
+             * @description Must be the word DELETE
+             * @constant
+             */
+            confirm: "DELETE";
+        };
+        /** Body_delete_learning_data_api_v1_me_learning_data_delete */
+        Body_delete_learning_data_api_v1_me_learning_data_delete: {
+            /**
+             * Confirm
+             * @description Must be the word DELETE
+             * @constant
+             */
+            confirm: "DELETE";
+        };
+        /** Body_send_speech_api_v1_conversations__id__speech_post */
+        Body_send_speech_api_v1_conversations__id__speech_post: {
+            /** Client Id */
+            client_id: string;
+            /** Seconds */
+            seconds: number;
+            /**
+             * Audio
+             * Format: binary
+             * @description webm, ogg, m4a, mp3 or wav, up to 6 MB
+             */
+            audio: string;
+        };
+        /** CallAnswer */
+        CallAnswer: {
+            /** Sdp */
+            sdp: string;
+            /** Seconds */
+            seconds: number;
+            /** Next Position */
+            next_position: number;
+        };
+        /** CallOffer */
+        CallOffer: {
+            /** Sdp */
+            sdp: string;
+        };
+        /** Challenge */
+        Challenge: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Instructions */
+            instructions: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "beginner" | "intermediate" | "advanced";
+            /** Seconds */
+            seconds: number;
+        };
+        /** Completion */
+        Completion: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            challenge: components["schemas"]["Challenge"];
+            /** Answer */
+            answer: string;
+            feedback: components["schemas"]["Feedback"];
+        };
+        /** Conversation */
+        Conversation: {
+            /** Id */
+            id: string;
+            /** Topic */
+            topic: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "topic" | "daily" | "interview" | "business";
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "beginner" | "intermediate" | "advanced";
+            /**
+             * Personality
+             * @enum {string}
+             */
+            personality: "friendly" | "coach" | "casual" | "interviewer" | "debater";
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "voice" | "text";
+            /**
+             * Minutes
+             * @enum {integer}
+             */
+            minutes: 5 | 10 | 15 | 20;
+            /** Status */
+            status: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Ended At */
+            ended_at: string | null;
+            /** Voice Seconds */
+            voice_seconds: number;
+            /** Has Report */
+            has_report: boolean;
+        };
+        /** ConversationDetail */
+        ConversationDetail: {
+            /** Id */
+            id: string;
+            /** Topic */
+            topic: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "topic" | "daily" | "interview" | "business";
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "beginner" | "intermediate" | "advanced";
+            /**
+             * Personality
+             * @enum {string}
+             */
+            personality: "friendly" | "coach" | "casual" | "interviewer" | "debater";
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "voice" | "text";
+            /**
+             * Minutes
+             * @enum {integer}
+             */
+            minutes: 5 | 10 | 15 | 20;
+            /** Status */
+            status: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Ended At */
+            ended_at: string | null;
+            /** Voice Seconds */
+            voice_seconds: number;
+            /** Has Report */
+            has_report: boolean;
+            /** Messages */
+            messages: components["schemas"]["Message"][];
+            /** Corrections */
+            corrections: components["schemas"]["Correction"][];
+            report: components["schemas"]["Report"] | null;
+        };
+        /** Correction */
+        Correction: {
+            /** Id */
+            id: string;
+            /** Message Id */
+            message_id?: string | null;
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "tense" | "agreement" | "article" | "preposition" | "plural" | "word_order" | "word_choice" | "spelling" | "other";
+            /** Original */
+            original: string;
+            /** Corrected */
+            corrected: string;
+            /** Explanation */
+            explanation: string;
+            /** Rule */
+            rule: string;
+            /** Natural Version */
+            natural_version: string;
+            /** Examples */
+            examples: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** Day */
+        Day: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Voice Seconds */
+            voice_seconds: number;
+            /** Conversations */
+            conversations: number;
+            /** Turns */
+            turns: number;
+            /** Mistakes */
+            mistakes: number;
+            /** Words Saved */
+            words_saved: number;
+            /** Word Reviews */
+            word_reviews: number;
+            /** Pronunciation Attempts */
+            pronunciation_attempts: number;
+            /** Challenges */
+            challenges: number;
+        };
         /** ErrorBody */
         ErrorBody: {
             /** Code */
@@ -58,6 +813,17 @@ export interface components {
         ErrorResponse: {
             error: components["schemas"]["ErrorBody"];
         };
+        /** Feedback */
+        Feedback: {
+            /** Praise */
+            praise: string;
+            /** Advice */
+            advice: string;
+            /** Better Answer */
+            better_answer: string;
+            /** Corrections */
+            corrections: components["schemas"]["Correction"][];
+        };
         /** FieldError */
         FieldError: {
             /** Field */
@@ -65,12 +831,28 @@ export interface components {
             /** Message */
             message: string;
         };
+        /** GrammarResult */
+        GrammarResult: {
+            /** Is Correct */
+            is_correct: boolean;
+            /** Corrected */
+            corrected: string;
+            /** Natural Version */
+            natural_version: string;
+            /** Corrections */
+            corrections: components["schemas"]["Correction"][];
+        };
+        /** GrammarText */
+        GrammarText: {
+            /** Text */
+            text: string;
+        };
         /**
          * HealthResponse
          * @example {
          *       "service": "KothaBolo API",
          *       "status": "ok",
-         *       "version": "0.1.0"
+         *       "version": "1.0.0"
          *     }
          */
         HealthResponse: {
@@ -84,6 +866,352 @@ export interface components {
             /** Version */
             version: string;
         };
+        /** HeardWord */
+        HeardWord: {
+            /** Word */
+            word: string;
+            /**
+             * Result
+             * @description understood, unclear, different or missing
+             */
+            result: string;
+            /** Heard */
+            heard: string | null;
+        };
+        /** Me */
+        Me: {
+            /** Id */
+            id: string;
+            /** Display Name */
+            display_name: string;
+            preferences: components["schemas"]["Preferences"];
+            /** Plan */
+            plan: string;
+        };
+        /** Message */
+        Message: {
+            /** Id */
+            id: string;
+            /** Client Id */
+            client_id: string;
+            /** Position */
+            position: number;
+            /** Role */
+            role: string;
+            /** Content */
+            content: string;
+        };
+        /** NewConversation */
+        NewConversation: {
+            /** Topic */
+            topic: string;
+            /**
+             * Kind
+             * @default topic
+             * @enum {string}
+             */
+            kind: "topic" | "daily" | "interview" | "business";
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "beginner" | "intermediate" | "advanced";
+            /**
+             * Minutes
+             * @enum {integer}
+             */
+            minutes: 5 | 10 | 15 | 20;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "voice" | "text";
+            /**
+             * Personality
+             * @enum {string}
+             */
+            personality: "friendly" | "coach" | "casual" | "interviewer" | "debater";
+        };
+        /** NewMessage */
+        NewMessage: {
+            /** Client Id */
+            client_id: string;
+            /** Text */
+            text: string;
+        };
+        /**
+         * Pattern
+         * @description A kind of mistake that keeps coming back.
+         */
+        Pattern: {
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "tense" | "agreement" | "article" | "preposition" | "plural" | "word_order" | "word_choice" | "spelling" | "other";
+            /** Count */
+            count: number;
+            latest: components["schemas"]["Correction"];
+        };
+        /** PlanLimits */
+        PlanLimits: {
+            /** Plan */
+            plan: string;
+            /** Messages */
+            messages: number;
+            /** Voice Seconds */
+            voice_seconds: number;
+            /** Checks */
+            checks: number;
+        };
+        /** Preferences */
+        Preferences: {
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "beginner" | "intermediate" | "advanced";
+            /**
+             * Personality
+             * @enum {string}
+             */
+            personality: "friendly" | "coach" | "casual" | "interviewer" | "debater";
+            /**
+             * Correction
+             * @enum {string}
+             */
+            correction: "gentle" | "normal" | "detailed";
+            /**
+             * Explanation Language
+             * @enum {string}
+             */
+            explanation_language: "english" | "bangla";
+            /**
+             * Voice
+             * @enum {string}
+             */
+            voice: "marin" | "cedar" | "coral" | "sage" | "ash" | "verse";
+            /**
+             * Accent
+             * @enum {string}
+             */
+            accent: "american" | "british" | "indian";
+            /** Speed */
+            speed: number;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "voice" | "text";
+            /**
+             * Minutes
+             * @enum {integer}
+             */
+            minutes: 5 | 10 | 15 | 20;
+            /** Daily Goal Minutes */
+            daily_goal_minutes: number;
+            /** Favourite Topics */
+            favourite_topics: string[];
+            /**
+             * Theme
+             * @enum {string}
+             */
+            theme: "light" | "dark";
+            /** Timezone */
+            timezone: string;
+        };
+        /**
+         * PreferencesChange
+         * @description Send only what should change.
+         */
+        PreferencesChange: {
+            /**
+             * Level
+             * @enum {string}
+             */
+            level?: "beginner" | "intermediate" | "advanced";
+            /**
+             * Personality
+             * @enum {string}
+             */
+            personality?: "friendly" | "coach" | "casual" | "interviewer" | "debater";
+            /**
+             * Correction
+             * @enum {string}
+             */
+            correction?: "gentle" | "normal" | "detailed";
+            /**
+             * Explanation Language
+             * @enum {string}
+             */
+            explanation_language?: "english" | "bangla";
+            /**
+             * Voice
+             * @enum {string}
+             */
+            voice?: "marin" | "cedar" | "coral" | "sage" | "ash" | "verse";
+            /**
+             * Accent
+             * @enum {string}
+             */
+            accent?: "american" | "british" | "indian";
+            /** Speed */
+            speed?: number;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode?: "voice" | "text";
+            /**
+             * Minutes
+             * @enum {integer}
+             */
+            minutes?: 5 | 10 | 15 | 20;
+            /** Daily Goal Minutes */
+            daily_goal_minutes?: number;
+            /** Favourite Topics */
+            favourite_topics?: string[];
+            /**
+             * Theme
+             * @enum {string}
+             */
+            theme?: "light" | "dark";
+            /** Timezone */
+            timezone?: string;
+        };
+        /** ProfileChange */
+        ProfileChange: {
+            /** Display Name */
+            display_name: string;
+        };
+        /** Progress */
+        Progress: {
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+            /** Current Streak */
+            current_streak: number;
+            /** Longest Streak */
+            longest_streak: number;
+            /** Total Voice Seconds */
+            total_voice_seconds: number;
+            /** Total Conversations */
+            total_conversations: number;
+            /** Total Turns */
+            total_turns: number;
+            /** Total Mistakes */
+            total_mistakes: number;
+            /** Total Challenges */
+            total_challenges: number;
+            /** Total Pronunciation Attempts */
+            total_pronunciation_attempts: number;
+            /** Saved Words */
+            saved_words: number;
+            /** Learned Words */
+            learned_words: number;
+            /** Daily Goal Minutes */
+            daily_goal_minutes: number;
+            /** Days */
+            days: components["schemas"]["Day"][];
+        };
+        /** PronunciationResult */
+        PronunciationResult: {
+            /** Id */
+            id: string;
+            /** Target */
+            target: string;
+            /** Heard */
+            heard: string;
+            /** Words */
+            words: components["schemas"]["HeardWord"][];
+            /** Understood Percent */
+            understood_percent: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * PublicConfig
+         * @description What the website and app need to log students in. Nothing here is secret.
+         */
+        PublicConfig: {
+            /** Supabase Url */
+            supabase_url: string;
+            /** Supabase Publishable Key */
+            supabase_publishable_key: string;
+        };
+        /** QuizQuestion */
+        QuizQuestion: {
+            word: components["schemas"]["Word"];
+            /** Options */
+            options: string[];
+            /** Answer */
+            answer: string;
+        };
+        /** Report */
+        Report: {
+            /** Summary */
+            summary: string;
+            /** Strengths */
+            strengths: string[];
+            /** Improvements */
+            improvements: string[];
+            /** Fluency */
+            fluency: string;
+            /** Better Expressions */
+            better_expressions: components["schemas"]["BetterExpression"][];
+            /** New Words */
+            new_words: components["schemas"]["Word"][];
+            /** Next Topic */
+            next_topic: string;
+            /** Next Reason */
+            next_reason: string;
+        };
+        /** Review */
+        Review: {
+            /** Correct */
+            correct: boolean;
+        };
+        /** SavedWord */
+        SavedWord: {
+            /** Id */
+            id: string;
+            /** Word */
+            word: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "beginner" | "intermediate" | "advanced";
+            /** Phonetic */
+            phonetic: string;
+            /** Meaning */
+            meaning: string;
+            /** Bangla */
+            bangla: string;
+            /** Example */
+            example: string;
+            /** Synonyms */
+            synonyms: string[];
+            /** Antonyms */
+            antonyms: string[];
+            /**
+             * Saved
+             * @default false
+             */
+            saved: boolean;
+            /** Box */
+            box: number;
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+        };
         /** SetupItem */
         SetupItem: {
             /**
@@ -93,17 +1221,101 @@ export interface components {
             id: "supabase" | "openai";
             /** Name */
             name: string;
-            /** Keys Added */
-            keys_added: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "working" | "keys_missing" | "tables_missing" | "problem";
             /** Missing */
             missing: string[];
-            /** Needed In Phase */
-            needed_in_phase: number;
+            /** Message */
+            message: string;
         };
         /** SetupResponse */
         SetupResponse: {
             /** Items */
             items: components["schemas"]["SetupItem"][];
+        };
+        /** SpokenLine */
+        SpokenLine: {
+            /** Client Id */
+            client_id: string;
+            /** Position */
+            position: number;
+            /** Role */
+            role: string;
+            /** Content */
+            content: string;
+        };
+        /** SpokenLines */
+        SpokenLines: {
+            /** Lines */
+            lines: components["schemas"]["SpokenLine"][];
+        };
+        /** SubscriptionInfo */
+        SubscriptionInfo: {
+            /** Plan */
+            plan: string;
+            /** Current Period End */
+            current_period_end: string | null;
+            /** Today */
+            today: components["schemas"]["UsageLine"][];
+            /** Plans */
+            plans: components["schemas"]["PlanLimits"][];
+        };
+        /** TodaysChallenge */
+        TodaysChallenge: {
+            challenge: components["schemas"]["Challenge"];
+            completion: components["schemas"]["Completion"] | null;
+        };
+        /**
+         * Turn
+         * @description What the student said, and the tutor's answer to it.
+         */
+        Turn: {
+            student: components["schemas"]["Message"];
+            tutor: components["schemas"]["Message"];
+            /** Corrections */
+            corrections: components["schemas"]["Correction"][];
+            new_word: components["schemas"]["Word"] | null;
+        };
+        /** UsageLine */
+        UsageLine: {
+            /** Kind */
+            kind: string;
+            /** Used */
+            used: number;
+            /** Limit */
+            limit: number;
+        };
+        /** Word */
+        Word: {
+            /** Id */
+            id: string;
+            /** Word */
+            word: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "beginner" | "intermediate" | "advanced";
+            /** Phonetic */
+            phonetic: string;
+            /** Meaning */
+            meaning: string;
+            /** Bangla */
+            bangla: string;
+            /** Example */
+            example: string;
+            /** Synonyms */
+            synonyms: string[];
+            /** Antonyms */
+            antonyms: string[];
+            /**
+             * Saved
+             * @default false
+             */
+            saved: boolean;
         };
     };
     responses: never;
@@ -132,6 +1344,24 @@ export interface operations {
                     "application/json": components["schemas"]["HealthResponse"];
                 };
             };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     read_setup_api_v1_setup_get: {
@@ -154,6 +1384,1423 @@ export interface operations {
             };
             /** @description Hidden outside development */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_config_api_v1_config_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicConfig"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_me_api_v1_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_account_api_v1_me_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Body_delete_account_api_v1_me_delete"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    change_profile_api_v1_me_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    change_preferences_api_v1_me_preferences_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreferencesChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_learning_data_api_v1_me_learning_data_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Body_delete_learning_data_api_v1_me_learning_data_delete"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_subscription_api_v1_subscription_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubscriptionInfo"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_all_api_v1_conversations_get: {
+        parameters: {
+            query?: {
+                /** @description started_at of the last one */
+                before?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Conversation"][];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_api_v1_conversations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewConversation"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Conversation"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_one_api_v1_conversations__id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationDetail"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_api_v1_conversations__id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    opening_api_v1_conversations__id__opening_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    send_message_api_v1_conversations__id__messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewMessage"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Turn"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    send_speech_api_v1_conversations__id__speech_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_send_speech_api_v1_conversations__id__speech_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Turn"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    start_call_api_v1_conversations__id__call_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CallOffer"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallAnswer"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    leave_call_api_v1_conversations__id__call_end_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_lines_api_v1_conversations__id__lines_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SpokenLines"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    end_api_v1_conversations__id__end_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationDetail"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    write_report_api_v1_conversations__id__report_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationDetail"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    check_api_v1_grammar_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GrammarText"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GrammarResult"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_corrections_api_v1_grammar_corrections_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Correction"][];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_patterns_api_v1_grammar_patterns_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pattern"][];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_daily_api_v1_vocabulary_daily_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Word"][];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_saved_api_v1_vocabulary_saved_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedWord"][];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_api_v1_vocabulary_saved__word_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                word_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    remove_api_v1_vocabulary_saved__word_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                word_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    review_api_v1_vocabulary_saved__word_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                word_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Review"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_quiz_api_v1_vocabulary_quiz_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizQuestion"][];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_attempts_api_v1_pronunciation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PronunciationResult"][];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attempt_api_v1_pronunciation_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_attempt_api_v1_pronunciation_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PronunciationResult"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_today_api_v1_challenges_today_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TodaysChallenge"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    answer_in_writing_api_v1_challenges_today_text_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Body_answer_in_writing_api_v1_challenges_today_text_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Completion"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    answer_aloud_api_v1_challenges_today_speech_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_answer_aloud_api_v1_challenges_today_speech_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Completion"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_history_api_v1_challenges_history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Completion"][];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_progress_api_v1_progress_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Progress"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Server Error */
+            "5XX": {
                 headers: {
                     [name: string]: unknown;
                 };

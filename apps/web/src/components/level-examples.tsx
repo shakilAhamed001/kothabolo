@@ -1,18 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { levels } from "@/lib/practice";
+import { levels, type Preferences } from "@/lib/practice";
 import { TutorAvatar } from "./tutor-avatar";
 import { Choice } from "./ui/choice";
 
-const questions: Record<string, string> = {
+const questions: Record<Preferences["level"], string> = {
   beginner: "What did you eat today? Was it spicy?",
   intermediate: "Tell me about a meal you will always remember. Who cooked it?",
   advanced: "Some people say delivery apps are killing home cooking. Is that fair, or is it just nostalgia?",
 };
 
 export function LevelExamples() {
-  const [level, setLevel] = useState("beginner");
+  const [level, setLevel] = useState<Preferences["level"]>("beginner");
   return (
     <div className="grid gap-8 md:grid-cols-[18rem_1fr] md:items-center">
       <Choice

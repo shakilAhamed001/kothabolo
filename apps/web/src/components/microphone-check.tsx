@@ -2,18 +2,15 @@
 
 import { Mic, MicOff } from "lucide-react";
 import { useCallback, useRef } from "react";
-import { useMicrophone, type MicrophoneState } from "@/lib/use-microphone";
+import { microphoneProblems, useMicrophone, type MicrophoneState } from "@/lib/use-microphone";
 import { TutorAvatar } from "./tutor-avatar";
 import { Button } from "./ui/button";
 
-const messages: Record<MicrophoneState, string> = {
+const messages: Partial<Record<MicrophoneState, string>> = {
+  ...microphoneProblems,
   off: "Test your microphone before you talk.",
   asking: "Your browser is asking for permission. Choose Allow.",
   on: "Say something in English.",
-  blocked:
-    "The microphone is blocked. Select the icon beside the web address, allow the microphone, then try again.",
-  missing: "No microphone was found. Connect one, then try again.",
-  failed: "The microphone could not start. Close other apps that use it, then try again.",
 };
 
 export function MicrophoneCheck() {

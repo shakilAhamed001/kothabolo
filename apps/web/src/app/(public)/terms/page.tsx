@@ -9,8 +9,8 @@ export default function Terms() {
     <Article title="Terms and conditions">
       <div className="mt-6">
         <Notice>
-          This is a draft for the version still being built. It will be completed and reviewed before
-          KothaBolo opens to students.
+          This page describes what KothaBolo really does today. A lawyer has not reviewed it yet, and that
+          should happen before KothaBolo opens to the public.
         </Notice>
       </div>
       <h2>Using KothaBolo</h2>
@@ -23,9 +23,13 @@ export default function Terms() {
         It can make mistakes, including in its corrections. Do not rely on it for medical, legal or
         financial advice. Level estimates are not official certificates.
       </p>
+      <h2>Your account</h2>
+      <p>
+        Keep your password to yourself. You can delete your account at any time on the Profile page.
+      </p>
       <h2>Payments</h2>
       <p>
-        Nothing is for sale today. Prices, renewals and refunds will be explained here before any paid
+        Nothing is for sale today. The daily limits of the Free plan may change. Prices, renewals and refunds will be explained here before any paid
         plan opens.
       </p>
     </Article>

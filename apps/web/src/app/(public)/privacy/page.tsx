@@ -9,30 +9,55 @@ export default function Privacy() {
     <Article title="Privacy">
       <div className="mt-6">
         <Notice>
-          This is a draft for the version still being built. It will be completed and reviewed before
-          KothaBolo opens to students.
+          This page describes what KothaBolo really does today. A lawyer has not reviewed it yet, and that
+          should happen before KothaBolo opens to the public.
         </Notice>
       </div>
-      <h2>What happens today</h2>
+      <h2>What KothaBolo keeps</h2>
       <ul>
-        <li>There are no accounts, so KothaBolo does not store your name, email or password.</li>
+        <li>Your email address and a scrambled form of your password, so you can log in.</li>
+        <li>Your name and settings.</li>
         <li>
-          The microphone check runs only on your device. The sound is not recorded and is not sent
-          anywhere.
+          The text of your conversations, your corrections, reports, saved words, challenge answers and
+          pronunciation results.
         </li>
-        <li>A topic you type becomes part of the page address. It is not saved to an account.</li>
+        <li>How much you practise and use each day.</li>
       </ul>
-      <h2>What we have decided for the full version</h2>
+      <p>
+        This is stored with Supabase, our database provider. Other students cannot see any of it. The team
+        that runs KothaBolo can access the database when that is needed to keep it working.
+      </p>
+      <h2>Your voice</h2>
       <ul>
-        <li>Your conversations and progress will be private to your account.</li>
-        <li>KothaBolo will ask before it uses your microphone.</li>
-        <li>Voice recordings will not be kept unless you clearly agree.</li>
-        <li>You will be able to delete your account and your data.</li>
+        <li>KothaBolo uses your microphone only after you press a button and your device allows it.</li>
         <li>
-          Conversations will be processed by OpenAI, which provides the AI. This page will explain
-          exactly what is sent before that feature opens.
+          In a live conversation the sound goes straight from your browser to OpenAI. With push to talk,
+          pronunciation and spoken challenges, it goes through our server to OpenAI.
         </li>
+        <li>We do not store recordings. We store the written text of what was said.</li>
+        <li>The microphone test on the Practice page stays on your device.</li>
       </ul>
+      <h2>What OpenAI receives</h2>
+      <ul>
+        <li>What you say or write, and earlier parts of the same conversation.</li>
+        <li>Your level, tutor settings, topics, saved words and the kinds of mistakes you make often.</li>
+        <li>A random code instead of your name or email.</li>
+      </ul>
+      <p>
+        OpenAI processes this to answer you. Its rules are in the{" "}
+        <a href="https://openai.com/policies/">OpenAI policies</a>. Please do not share passwords, bank
+        details or other secrets with the tutor.
+      </p>
+      <h2>Your choices</h2>
+      <p>
+        On the Profile page you can delete your learning data or your whole account. This happens at once.
+        Our database provider may keep backups for a short time after that.
+      </p>
+      <h2>Cookies and tracking</h2>
+      <p>
+        KothaBolo has no advertising and no tracking. Your browser stores your login and your colour theme
+        on your device.
+      </p>
     </Article>
   );
 }

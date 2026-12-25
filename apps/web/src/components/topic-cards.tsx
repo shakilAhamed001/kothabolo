@@ -1,6 +1,6 @@
 import { BookOpen, Coffee, Cpu, Globe, Music, Trophy } from "lucide-react";
 import Link from "next/link";
-import { choicesUrl, defaultChoices, type topics } from "@/lib/practice";
+import type { topics } from "@/lib/practice";
 
 const icons: Record<string, typeof Coffee> = {
   daily: Coffee,
@@ -19,7 +19,7 @@ export function TopicCards(props: { topics: typeof topics }) {
         return (
           <li key={title}>
             <Link
-              href={choicesUrl("/topics", { ...defaultChoices, topic: title })}
+              href={`/topics?topic=${encodeURIComponent(title)}`}
               className="flex h-full gap-4 rounded-3xl bg-card p-5 shadow-soft transition-transform hover:-translate-y-0.5 motion-reduce:transform-none"
             >
               <Icon aria-hidden className="mt-0.5 size-6 shrink-0 text-secondary" />

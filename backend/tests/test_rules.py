@@ -83,3 +83,7 @@ def test_every_choice_has_instructions_and_is_in_the_apps():
     assert set(get_args(common.Mode)) == ids("modes")
     assert set(get_args(common.Minutes)) == set(shared["minutes"])
     assert set(get_args(common.Category)) == set(shared["mistakes"])
+    limits = {
+        plan["id"]: {kind: plan[kind] for kind in LIMITS["free"]} for plan in shared["plans"]
+    }
+    assert limits == LIMITS

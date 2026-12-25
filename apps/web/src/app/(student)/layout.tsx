@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { Logo } from "@/components/logo";
+import { StudentGate } from "@/components/student-gate";
 import { StudentNav } from "@/components/student-nav";
+import { Loading } from "@/components/ui/state";
 
 export default function StudentLayout({ children }: LayoutProps<"/">) {
   return (
@@ -11,7 +13,11 @@ export default function StudentLayout({ children }: LayoutProps<"/">) {
           <StudentNav />
         </Suspense>
       </header>
-      <main className="pt-4 md:pt-8">{children}</main>
+      <main className="pt-4 md:pt-8">
+        <Suspense fallback={<Loading>Opening KothaBolo…</Loading>}>
+          <StudentGate>{children}</StudentGate>
+        </Suspense>
+      </main>
     </div>
   );
 }

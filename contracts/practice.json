@@ -369,5 +369,10 @@
       "The committee unanimously approved the preliminary schedule.",
       "It is worth considering the wider consequences."
     ]
-  }
+  },
+  "plans": [
+    { "id": "free", "name": "Free", "about": "To start speaking", "voice_seconds": 300, "messages": 40, "checks": 15 },
+    { "id": "pro", "name": "Pro", "about": "For regular practice", "voice_seconds": 1800, "messages": 300, "checks": 100 },
+    { "id": "premium", "name": "Premium", "about": "For big goals", "voice_seconds": 3600, "messages": 1000, "checks": 300 }
+  ]
 }

@@ -4,19 +4,46 @@
 @theme {
   --color-primary: #2563eb;
   --color-primary-dark: #1d4ed8;
+  --color-primary-hover: #1d4ed8;
   --color-primary-soft: #eff4ff;
+  --color-link: #2563eb;
   --color-secondary: #7c3aed;
   --color-secondary-soft: #f5f0ff;
   --color-page: #f8fafc;
   --color-card: #ffffff;
   --color-ink: #172554;
+  /* Dark blue areas with white text. They look the same in both themes. */
+  --color-panel: #172554;
   --color-muted: #64748b;
   --color-line: #e2e8f0;
+  --color-field: #94a3b8;
   --color-success: #15803d;
   --color-warning: #b45309;
   --color-danger: #b91c1c;
 
   --shadow-soft: 0 12px 32px rgb(37 99 235 / 0.1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-primary: #2f5fe0;
+  --color-primary-dark: #a9c1ff;
+  --color-primary-hover: #2450c7;
+  --color-primary-soft: #1b2747;
+  --color-link: #93b1ff;
+  --color-secondary: #b79bff;
+  --color-secondary-soft: #282043;
+  --color-page: #0b1122;
+  --color-card: #131b31;
+  --color-panel: #1a2c63;
+  --color-ink: #e8edfb;
+  --color-muted: #a3b0cb;
+  --color-line: #2a3553;
+  --color-field: #5d6b8c;
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
+  --color-danger: #fca5a5;
+  --shadow-soft: 0 12px 32px rgb(0 0 0 / 0.35);
 }
 
 @theme inline {
@@ -75,6 +102,29 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tutor-eye {
+    animation: none;
+  }
+}
+
+/* Push to talk uses the computer's own voice, which reports no loudness, so the mouth just moves. */
+.tutor-talking .tutor-bar {
+  animation: talk 0.45s infinite alternate ease-in-out;
+}
+.tutor-talking .tutor-bar:nth-of-type(even) {
+  animation-delay: -0.2s;
+}
+
+@keyframes talk {
+  from {
+    transform: scaleY(0.6);
+  }
+  to {
+    transform: scaleY(1.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutor-talking .tutor-bar {
     animation: none;
   }
 }
