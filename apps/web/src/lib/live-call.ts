@@ -1,6 +1,6 @@
+// Edit this file in contracts/, then run "npm run sync" to copy it into both apps.
 import { ApiError, messageOf, type Client, type SpokenLine } from "./client";
-import { LiveAudio } from "./live-audio";
-import { microphoneProblems, problemOf } from "./use-microphone";
+import { newId } from "./use-conversation";
 
 export type CallState =
   | { step: "ready" }
@@ -16,6 +16,30 @@ type Events = {
   onTutorLevel: (level: number) => void;
   onStudentLevel: (level: number) => void;
   onSecondsLeft: (seconds: number) => void;
+};
+
+export type SoundEvents = {
+  /** A twentieth of a second from the microphone: 16,000 whole numbers a second, as base64. */
+  onSound: (sound: string) => void;
+  onSpeaking: (speaking: boolean) => void;
+  onStudentLevel: (level: number) => void;
+  onTutorLevel: (level: number) => void;
+  /** The microphone stopped by itself, for example because of a phone call. */
+  onLost: (message: string) => void;
+};
+
+/** The microphone and the loudspeaker. A browser and a phone each have their own. */
+export type CallSound = {
+  /** Asks for the microphone. Throws an ApiError that explains what is wrong. */
+  open: () => Promise<void>;
+  /** From now on, the microphone's sound goes to "onSound". */
+  listen: () => Promise<void>;
+  setMuted: (muted: boolean) => void;
+  /** Plays a piece of the tutor's voice: 24,000 whole numbers a second, as base64. */
+  play: (sound: string) => void;
+  /** Stops the tutor in the middle of a word. */
+  silence: () => void;
+  close: () => void;
 };
 
 type SaidLine = { id: string; role: "student" | "tutor"; text: string; position: number };
@@ -40,14 +64,13 @@ const MOST_WAITING_BYTES = 220_000;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
- * One live voice conversation. The sound travels directly between this browser and Google's
+ * One live voice conversation. The sound travels directly between this device and Google's
  * Gemini Live. Our backend makes a pass that works for one call, so the key never gets here.
  */
 export class LiveCall {
   private state: CallState = { step: "ready" };
   private socket: WebSocket | null = null;
-  private audio: LiveAudio | null = null;
-  private microphone: MediaStream | null = null;
+  private audio: CallSound | null = null;
   /** Did we ask the backend for a call that it still counts? */
   private counting = false;
   private cleanups: (() => void)[] = [];
@@ -65,6 +88,7 @@ export class LiveCall {
     private api: Client,
     private id: string,
     private events: Events,
+    private makeSound: (events: SoundEvents) => CallSound,
   ) {}
 
   private show(state: CallState) {
@@ -76,7 +100,7 @@ export class LiveCall {
     this.show({ step: "live", tutorSpeaking: this.tutorSpeaking, muted: this.muted });
   }
 
-  /** Starts, or continues after a pause. Must come from a button press, so sound may play. */
+  /** Starts, or continues after a pause. Must come from a button press, or a browser plays no sound. */
   start() {
     this.reconnects = 0;
     return this.connect("connecting");
@@ -86,25 +110,27 @@ export class LiveCall {
     const attempt = ++this.attempt;
     const stillWanted = () => attempt === this.attempt;
     this.show({ step });
+    this.tutorSpeaking = false;
+    const audio = this.makeSound({
+      onSound: (data) => {
+        if (stillWanted()) this.sendSound(data);
+      },
+      onSpeaking: (speaking) => {
+        if (!stillWanted()) return;
+        this.tutorSpeaking = speaking;
+        if (this.state.step === "live") this.showLive();
+      },
+      onStudentLevel: this.events.onStudentLevel,
+      onTutorLevel: this.events.onTutorLevel,
+      onLost: (message) => {
+        if (stillWanted()) void this.fail("microphone_lost", message);
+      },
+    });
     try {
-      if (!navigator.mediaDevices) throw new DOMException("", "NotSupportedError");
-      const microphone = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-      });
-      if (!stillWanted()) return microphone.getTracks().forEach((track) => track.stop());
-      this.microphone = microphone;
-    } catch (error) {
-      if (!stillWanted()) return;
-      const problem = problemOf(error);
-      return this.show({ step: "problem", code: `microphone_${problem}`, message: microphoneProblems[problem]! });
-    }
-
-    try {
-      const [track] = this.microphone.getAudioTracks();
-      track.enabled = !this.muted;
-      track.addEventListener("ended", () => {
-        if (stillWanted()) void this.fail("microphone_missing", microphoneProblems.missing!);
-      });
+      await audio.open();
+      if (!stillWanted()) return audio.close();
+      this.audio = audio;
+      audio.setMuted(this.muted);
       this.counting = true;
       const call = await this.api.startCall(this.id);
       if (!stillWanted()) {
@@ -113,27 +139,14 @@ export class LiveCall {
       }
       this.position = Math.max(this.position, call.next_position);
       this.countDown(call.seconds);
-
-      this.tutorSpeaking = false;
-      const audio = new LiveAudio({
-        onSound: (data) => {
-          if (stillWanted()) this.sendSound(data);
-        },
-        onSpeaking: (speaking) => {
-          this.tutorSpeaking = speaking;
-          if (stillWanted() && this.state.step === "live") this.showLive();
-        },
-        onStudentLevel: this.events.onStudentLevel,
-        onTutorLevel: this.events.onTutorLevel,
-      });
-      this.audio = audio;
       await this.open(call.address, call.model, stillWanted);
       if (!stillWanted()) return;
       this.showLive();
-      await audio.listen(this.microphone);
+      await audio.listen();
       // The tutor speaks first.
       this.send({ realtimeInput: { text: "(The student is ready.)" } });
     } catch (error) {
+      if (this.audio !== audio) audio.close();
       if (!stillWanted()) return;
       const lost = error instanceof ApiError && ["offline", "too_slow", "no_connection"].includes(error.code);
       if (step === "reconnecting" && lost) return this.reconnect();
@@ -225,7 +238,7 @@ export class LiveCall {
   // What was said -------------------------------------------------------------------------
 
   private newTurn(): Turn {
-    const line = (role: SaidLine["role"]) => ({ id: crypto.randomUUID(), role, text: "", position: this.position++ });
+    const line = (role: SaidLine["role"]) => ({ id: newId(), role, text: "", position: this.position++ });
     // The student's place comes first, because Gemini can send the two texts in any order.
     return { student: line("student"), tutor: line("tutor") };
   }
@@ -291,7 +304,7 @@ export class LiveCall {
 
   setMuted(muted: boolean) {
     this.muted = muted;
-    this.microphone?.getAudioTracks().forEach((track) => (track.enabled = !muted));
+    this.audio?.setMuted(muted);
     if (this.state.step === "live") this.showLive();
   }
 
@@ -314,8 +327,7 @@ export class LiveCall {
     this.cleanups = [];
     this.socket?.close();
     this.audio?.close();
-    this.microphone?.getTracks().forEach((track) => track.stop());
-    this.socket = this.audio = this.microphone = null;
+    this.socket = this.audio = null;
     this.interrupted = false;
     this.finishTurn(); // Someone may have been in the middle of a sentence.
     if (!counting) return;

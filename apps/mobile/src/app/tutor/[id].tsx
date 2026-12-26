@@ -1,11 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { SendHorizontal, Volume2, VolumeX } from 'lucide-react-native';
+import { AudioLines, SendHorizontal, Volume2, VolumeX } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View, type ScrollViewInstance } from 'react-native';
 
 import { Button } from '@/components/button';
 import { CorrectionCard } from '@/components/correction-card';
 import { Field } from '@/components/field';
+import { LiveTalk } from '@/components/live-talk';
 import { RecordButton } from '@/components/record-button';
 import { Screen } from '@/components/screen';
 import { Loaded, Loading, Problem } from '@/components/state';
@@ -14,6 +15,8 @@ import { Body, Title } from '@/components/typography';
 import { WordCard } from '@/components/word-card';
 import { colors } from '@/constants/theme';
 import type { ConversationDetail } from '@/lib/client';
+import { canTalkLive } from '@/lib/live-audio';
+import type { LiveCall } from '@/lib/live-call';
 import { levels, nameOf, personalities } from '@/lib/practice';
 import { api } from '@/lib/session';
 import { useSpeech } from '@/lib/speech';
@@ -37,6 +40,8 @@ export default function TutorScreen() {
 
 function Talk({ detail }: { detail: ConversationDetail }) {
   const [aloud, setAloud] = useState(detail.mode === 'voice');
+  const [typing, setTyping] = useState(detail.mode === 'text' || !canTalkLive);
+  const call = useRef<LiveCall | null>(null);
   const [text, setText] = useState('');
   const scroll = useRef<ScrollViewInstance>(null);
   const speech = useSpeech();
@@ -49,17 +54,18 @@ function Talk({ detail }: { detail: ConversationDetail }) {
   const thinking = talk.step === 'thinking';
   const ended = detail.status === 'ended';
 
-  // The tutor starts the conversation.
+  // The tutor starts the conversation. In a live call it does that by voice.
   const asked = useRef(false);
   useEffect(() => {
-    if (ended || !empty || asked.current) return;
+    if (ended || !typing || !empty || asked.current) return;
     asked.current = true;
     void Promise.resolve().then(open);
-  }, [empty, ended, open]);
+  }, [empty, ended, open, typing]);
 
   const end = () =>
     ending.run(async () => {
       speech.stop();
+      await call.current?.hangUp();
       await api.endConversation(detail.id);
       openReport(detail.id);
     });
@@ -89,9 +95,22 @@ function Talk({ detail }: { detail: ConversationDetail }) {
           {nameOf(levels, detail.level)}, {nameOf(personalities, detail.personality).toLowerCase()}
         </Body>
       </View>
-      <View style={styles.stage}>
-        <TutorAvatar size={120} speaking={speech.speaking} />
-      </View>
+      {typing ? (
+        <View style={styles.stage}>
+          <TutorAvatar size={120} speaking={speech.speaking} />
+        </View>
+      ) : (
+        <LiveTalk
+          id={detail.id}
+          put={talk.put}
+          callRef={call}
+          onTimeUp={end}
+          onUseText={() => {
+            void call.current?.hangUp();
+            setTyping(true);
+          }}
+        />
+      )}
 
       <View style={styles.lines} onLayout={() => scroll.current?.scrollToEnd({ animated: true })}>
         {talk.lines.map((line) => (
@@ -126,41 +145,59 @@ function Talk({ detail }: { detail: ConversationDetail }) {
           )}
         </>
       )}
-      <RecordButton label="Press and speak" disabled={thinking} onRecording={talk.sayAloud} />
-      <Field
-        label="Or type"
-        placeholder="Stuck on a word? Use Bangla."
-        multiline
-        maxLength={1000}
-        value={text}
-        onChangeText={setText}
-      />
-      <Button
-        look="soft"
-        icon={SendHorizontal}
-        label="Send"
-        disabled={thinking || !text.trim()}
-        onPress={() => {
-          void talk.say(text.trim());
-          setText('');
-        }}
-      />
-      <Button
-        look="soft"
-        icon={aloud ? Volume2 : VolumeX}
-        label={aloud ? 'Replies are read aloud' : 'Replies are silent'}
-        onPress={() => {
-          speech.stop();
-          setAloud(!aloud);
-        }}
-      />
+      {typing && (
+        <>
+          <RecordButton label="Press and speak" disabled={thinking} onRecording={talk.sayAloud} />
+          <Field
+            label="Or type"
+            placeholder="Stuck on a word? Use Bangla."
+            multiline
+            maxLength={1000}
+            value={text}
+            onChangeText={setText}
+          />
+          <Button
+            look="soft"
+            icon={SendHorizontal}
+            label="Send"
+            disabled={thinking || !text.trim()}
+            onPress={() => {
+              void talk.say(text.trim());
+              setText('');
+            }}
+          />
+          <Button
+            look="soft"
+            icon={aloud ? Volume2 : VolumeX}
+            label={aloud ? 'Replies are read aloud' : 'Replies are silent'}
+            onPress={() => {
+              speech.stop();
+              setAloud(!aloud);
+            }}
+          />
+          {canTalkLive && (
+            <Button
+              look="soft"
+              icon={AudioLines}
+              label="Talk live"
+              disabled={thinking}
+              onPress={() => {
+                speech.stop();
+                setTyping(false);
+              }}
+            />
+          )}
+        </>
+      )}
       {ending.error !== '' && <Problem retry={end}>{ending.error}</Problem>}
       <Button look="danger" label="End and see my report" onPress={end} />
-      <Body style={styles.small}>
-        The tutor is an AI and can make mistakes. You hear your phone’s own voice. Your recording goes to
-        Google to be written down. KothaBolo keeps the text, not the sound. Google may use what you say to
-        improve its products, so keep private details out.
-      </Body>
+      {typing && (
+        <Body style={styles.small}>
+          The tutor is an AI and can make mistakes. You hear your phone’s own voice. Your recording goes to
+          Google to be written down. KothaBolo keeps the text, not the sound. Google may use what you say to
+          improve its products, so keep private details out.
+        </Body>
+      )}
     </Screen>
   );
 }

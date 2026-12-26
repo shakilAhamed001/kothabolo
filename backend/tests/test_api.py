@@ -32,7 +32,7 @@ def client(**values) -> TestClient:
 def test_health():
     response = client().get("/api/v1/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "service": "KothaBolo API", "version": "1.2.0"}
+    assert response.json() == {"status": "ok", "service": "KothaBolo API", "version": "1.3.0"}
 
 
 def test_setup_lists_what_is_missing():

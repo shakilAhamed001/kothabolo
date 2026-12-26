@@ -52,7 +52,7 @@ Until you add your own email service, Supabase sends only about 2 emails an hour
 
 ## The Android app on your phone
 
-You need the file `kothabolo-1.2.0.apk`. Open it on the phone and tap **Install**. Android asks you to allow installing from that app, because the file does not come from the Play Store.
+You need the file `kothabolo-1.3.0.apk`. Open it on the phone and tap **Install**. Android asks you to allow installing from that app, because the file does not come from the Play Store.
 
 The app needs the KothaBolo backend. It asks for the address once. There are two ways.
 
@@ -80,7 +80,7 @@ npm run online
 
 It puts the backend on [Vercel](https://vercel.com), which is free for personal use. The first time, your browser opens and you make a free account. At the end you get an address for the app. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the limits.
 
-The app has typing and push to talk. Live voice calls are on the website only.
+The app has live voice, push to talk and typing. **Expo Go** cannot do live voice.
 
 To change the app itself, use `npm run setup` once and then `npm run dev:mobile`, with **Expo Go** on the phone.
 

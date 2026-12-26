@@ -35,7 +35,7 @@ The stand-in gives fixed answers. Only a test with your own keys shows how good 
 6. Try the grammar checker, a vocabulary quiz, pronunciation and the daily challenge.
 7. **Progress** and **History** should show exactly what you did, and nothing else.
 8. Log out, use **Forgot password**, and set a new password.
-9. Do the same on an Android phone, with push to talk instead of live voice.
+9. Do the same on an Android phone. Try live voice with the loudspeaker and with earphones, and switch to another app during a call: it should pause.
 
 Look at https://aistudio.google.com/rate-limit before and after, to learn how much of the free limit you used.
 
@@ -45,7 +45,7 @@ http://localhost:8000/docs lists every endpoint while KothaBolo runs. Most need 
 
 ```
 GET /api/v1/health
-→ {"status": "ok", "service": "KothaBolo API", "version": "1.2.0"}
+→ {"status": "ok", "service": "KothaBolo API", "version": "1.3.0"}
 ```
 
 Every error has the same shape:

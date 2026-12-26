@@ -38,8 +38,7 @@ export default function SubscriptionScreen() {
               <View key={id} style={card}>
                 <Label>{name}</Label>
                 <Body>
-                  {messages} messages, {checks} checks, and {inMinutes(voice_seconds)} of live voice on the
-                  website
+                  {messages} messages, {checks} checks, and {inMinutes(voice_seconds)} of live voice
                 </Body>
               </View>
             ))}

@@ -2,6 +2,7 @@
 
 import { Mic, MicOff, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { LiveAudio } from "@/lib/live-audio";
 import { LiveCall, type CallState } from "@/lib/live-call";
 import { clock } from "@/lib/practice";
 import { api } from "@/lib/session";
@@ -60,7 +61,7 @@ export function LiveTalk({ id, put, callRef, onTimeUp, onUseText }: Props) {
       onTutorLevel: (level) => show(avatar.current, level),
       onStudentLevel: (level) => show(wave.current, level),
       onSecondsLeft: setLeft,
-    });
+    }, (events) => new LiveAudio(events));
     callRef.current = call;
     const leave = () => void call.hangUp();
     window.addEventListener("pagehide", leave);

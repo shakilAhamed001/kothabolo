@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 /** Files in contracts/ that "npm run sync" copies into both apps. */
-export const sharedFiles = ["practice.json", "practice.ts", "client.ts", "use-conversation.ts"];
+export const sharedFiles = ["practice.json", "practice.ts", "client.ts", "use-conversation.ts", "live-call.ts"];
 
 export const isWindows = process.platform === "win32";
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");

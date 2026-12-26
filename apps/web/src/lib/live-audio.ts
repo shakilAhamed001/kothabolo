@@ -1,4 +1,6 @@
-import { watchLevel } from "./use-microphone";
+import { ApiError } from "./client";
+import type { CallSound, SoundEvents } from "./live-call";
+import { microphoneProblems, problemOf, watchLevel } from "./use-microphone";
 
 /** Gemini sends 24,000 samples a second. */
 const TUTOR_RATE = 24_000;
@@ -12,17 +14,11 @@ function fromBase64(text: string) {
   return new Int16Array(bytes.buffer, 0, bytes.length >> 1);
 }
 
-type Events = {
-  /** A twentieth of a second from the microphone, ready to send. */
-  onSound: (sound: string) => void;
-  onSpeaking: (speaking: boolean) => void;
-  onStudentLevel: (level: number) => void;
-  onTutorLevel: (level: number) => void;
-};
-
 /** The sound of a live call: sends the microphone and plays the tutor's voice. */
-export class LiveAudio {
+export class LiveAudio implements CallSound {
   private context = new AudioContext();
+  private microphone: MediaStream | null = null;
+  private closed = false;
   private tutor = this.context.createGain();
   private playing = new Set<AudioBufferSourceNode>();
   /** When the sound that is already waiting will be finished. */
@@ -30,19 +26,43 @@ export class LiveAudio {
   private quiet: ReturnType<typeof setTimeout> | undefined;
   private stopWatching: (() => void)[] = [];
 
-  constructor(private events: Events) {
+  constructor(private events: SoundEvents) {
     this.tutor.connect(this.context.destination);
     this.stopWatching.push(watchLevel(this.tutor, events.onTutorLevel));
   }
 
-  async listen(microphone: MediaStream) {
+  async open() {
     void this.context.resume();
+    try {
+      if (!navigator.mediaDevices) throw new DOMException("", "NotSupportedError");
+      const microphone = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      });
+      this.microphone = microphone;
+      if (this.closed) return this.stopMicrophone();
+      microphone.getAudioTracks()[0].addEventListener("ended", () => this.events.onLost(microphoneProblems.missing!));
+    } catch (error) {
+      const problem = problemOf(error);
+      throw new ApiError(`microphone_${problem}`, microphoneProblems[problem]!);
+    }
+  }
+
+  async listen() {
+    if (!this.microphone) return;
     await this.context.audioWorklet.addModule("/microphone-worklet.js");
-    const source = this.context.createMediaStreamSource(microphone);
+    const source = this.context.createMediaStreamSource(this.microphone);
     const worklet = new AudioWorkletNode(this.context, "microphone", { numberOfOutputs: 0 });
     worklet.port.onmessage = ({ data }) => this.events.onSound(toBase64(data));
     source.connect(worklet);
     this.stopWatching.push(watchLevel(source, this.events.onStudentLevel));
+  }
+
+  setMuted(muted: boolean) {
+    this.microphone?.getAudioTracks().forEach((track) => (track.enabled = !muted));
+  }
+
+  private stopMicrophone() {
+    this.microphone?.getTracks().forEach((track) => track.stop());
   }
 
   play(sound: string) {
@@ -80,6 +100,9 @@ export class LiveAudio {
   }
 
   close() {
+    if (this.closed) return;
+    this.closed = true;
+    this.stopMicrophone();
     clearTimeout(this.quiet);
     this.playing.clear();
     this.stopWatching.forEach((stop) => stop());

@@ -5,7 +5,7 @@ Website (Next.js) ─────┐                    ┌── Supabase: logi
                        ├── Backend (FastAPI)┤
 Android app (Expo) ────┘                    └── Google Gemini: the AI tutor
         │                                            │
-        └──── live voice audio (website) ────────────┘
+        └──── live voice audio (both apps) ──────────┘
 ```
 
 The website and the Android app are the parts students see. The backend holds the secret keys, checks who is asking, applies the usage limits and saves the results. Both apps use the same backend, so a student sees the same progress in each.
@@ -65,15 +65,19 @@ Checked on 25 December 2026. The lock files and `backend/requirements.txt` hold 
 
 ## How live voice works
 
-1. The browser asks the backend for a call.
-2. The backend checks the login and the remaining minutes, then asks Google for a pass ([ephemeral token](https://ai.google.dev/gemini-api/docs/live-api/ephemeral-tokens)). The pass works for one call and stops working when the time is up. The tutor's instructions are inside it, so a browser cannot change them. The browser never sees our key.
-3. The browser connects to Gemini Live with the pass, over a WebSocket. It sends the microphone and plays the tutor's voice. A detour through our server would add delay.
-4. The browser sends the transcript to the backend, which saves it and writes the report at the end.
+The website and the Android app work the same way. Here, “the app” means either one.
+
+1. The app asks the backend for a call.
+2. The backend checks the login and the remaining minutes, then asks Google for a pass ([ephemeral token](https://ai.google.dev/gemini-api/docs/live-api/ephemeral-tokens)). The pass works for one call and stops working when the time is up. The tutor's instructions are inside it, so the app cannot change them. The app never sees our key.
+3. The app connects to Gemini Live with the pass, over a WebSocket. It sends the microphone and plays the tutor's voice. A detour through our server would add delay.
+4. The app sends the transcript to the backend, which saves it and writes the report at the end.
 
 One limit: when a student leaves a call early, the unused minutes come back, but the pass works until its own end. Someone with technical skill could keep talking for those few minutes without KothaBolo counting them.
 
-The Android app uses push to talk: it sends a recording, the backend turns it into text and answers, and the phone reads the answer aloud with its own voice. Expo Go cannot stream the microphone, so live calls would need a separate build.
+`contracts/live-call.ts` runs the call in both apps. Only the microphone and the loudspeaker differ: `apps/web/src/lib/live-audio.ts` uses the browser, and `apps/mobile/modules/call-audio` is a small piece of our own Android code. It puts the phone in call mode, so that the phone removes the echo of its loudspeaker. Expo Go does not contain that code and shows push to talk instead.
+
+Push to talk works without a live call: the app sends a recording, the backend turns it into text and answers, and the device reads the answer aloud with its own voice.
 
 ## Why Gemini
 
-OpenAI needs prepaid credit. Gemini has a free version for text, speech recognition and live voice, and works in Bangladesh. `backend/app/services/ai.py` is the only backend file that talks to it, and `apps/web/src/lib/live-call.ts` the only one in the website, so another service can replace it later. The rules for the free version are in [ACCOUNTS.md](ACCOUNTS.md).
+OpenAI needs prepaid credit. Gemini has a free version for text, speech recognition and live voice, and works in Bangladesh. `backend/app/services/ai.py` is the only backend file that talks to it, and `contracts/live-call.ts` the only one in the apps, so another service can replace it later. The rules for the free version are in [ACCOUNTS.md](ACCOUNTS.md).

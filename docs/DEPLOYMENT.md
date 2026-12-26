@@ -10,7 +10,7 @@ Know this about Vercel's free Hobby plan:
 
 - It is [for personal, non-commercial use](https://vercel.com/docs/plans/hobby). Before you earn money with KothaBolo, change to a paid plan.
 - When the free amount is used up, Vercel pauses the backend.
-- Vercel can run several copies of the backend at once. Each copy counts the speed limit for requests alone, and the end time of a live voice call can be missed. The Android app has no live voice, so this matters only for a public website. Use step 2 for that.
+- Vercel can run several copies of the backend at once. Each copy counts the speed limit for requests alone, and can count too much live voice time when the app closes in the middle of a call. For many students, use step 2.
 
 I tested the steps with a stand-in for Vercel, and Vercel's own builder accepts the backend. I did not send it to the real Vercel, because that needs your account.
 
